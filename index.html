@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>부산보훈병원 3D 항공 조감도 (실측 지형·높낮이·연결통로 고도화)</title>
+  <title>부산보훈병원 3D 항공 조감도 (실측 지형·도로·연결통로 완성본)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Pretendard + Noto Sans KR -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +19,7 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', 'Inter', sans-serif;
+      font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
       background-color: #09101d;
       color: #f8fafc;
       user-select: none;
@@ -29,14 +28,14 @@
     #canvas-container {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
       cursor: grab;
       touch-action: none;
     }
     #canvas-container:active { cursor: grabbing; }
 
-    /* Desktop Hover Tooltip */
     #hover-tooltip {
       position: fixed;
       pointer-events: none;
@@ -82,9 +81,7 @@
       cursor: pointer;
     }
 
-    /* =====================================================================
-       RESPONSIVE PANEL ARCHITECTURE: DESKTOP (>= 768px) vs MOBILE (< 768px)
-       ===================================================================== */
+    /* Responsive Panel Architecture: Desktop (>=768px) vs Mobile (<768px) */
     #left-panel {
       position: fixed;
       top: 12px;
@@ -118,7 +115,6 @@
         max-height: 52vh !important;
         z-index: 35;
         pointer-events: auto !important;
-        transition: transform 0.22s ease, opacity 0.22s ease;
       }
       #left-panel.mobile-sheet-hidden,
       #detail-panel.mobile-sheet-hidden {
@@ -155,7 +151,7 @@
   <!-- Toast Notification -->
   <div id="toast-msg" class="hidden fixed top-14 md:top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-teal-400/70 text-teal-200 text-xs font-bold shadow-2xl backdrop-blur-md whitespace-nowrap"></div>
 
-  <!-- Diagnostic Error Banner -->
+  <!-- Diagnostic Error Overlay -->
   <div id="error-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-rose-500/60 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
       <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3 text-xl font-black">!</div>
@@ -167,9 +163,7 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       MOBILE TOP BAR (< 768px ONLY)
-       ===================================================================== -->
+  <!-- MOBILE TOP BAR (< 768px ONLY) -->
   <header id="mobile-topbar" class="md:hidden fixed top-0 left-0 right-0 z-40 h-[46px] px-2.5 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 min-w-0">
       <span class="px-1.5 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/70 text-teal-300 font-black text-[11px] shrink-0">3D</span>
@@ -188,7 +182,7 @@
     </div>
   </header>
 
-  <!-- MOBILE QUICK SEARCH OVERLAY BAR (< 768px ONLY) -->
+  <!-- MOBILE QUICK SEARCH BAR (< 768px ONLY) -->
   <div id="mobile-search-bar" class="hidden md:hidden fixed top-[48px] left-2 right-2 z-40 bg-slate-900/95 backdrop-blur-md border border-teal-500/50 rounded-xl p-2 shadow-2xl">
     <div class="relative flex items-center gap-1.5">
       <input
@@ -202,9 +196,7 @@
     <div id="mobile-search-results" class="hidden mt-2 max-h-44 overflow-y-auto thin-scroll space-y-1 border-t border-slate-700/70 pt-1.5"></div>
   </div>
 
-  <!-- =====================================================================
-       LEFT PANEL (Desktop Top-Left HUD / Mobile Bottom Sheet)
-       ===================================================================== -->
+  <!-- LEFT PANEL (Desktop Top-Left HUD / Mobile Bottom Sheet) -->
   <aside id="left-panel" class="mobile-sheet-hidden">
     <!-- Desktop Brand & Search Card -->
     <div class="desktop-brand-card pointer-events-auto bg-slate-900/92 backdrop-blur-md border border-slate-700/80 rounded-xl p-3 shadow-2xl shrink-0">
@@ -215,7 +207,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-sm font-extrabold text-white tracking-tight leading-tight truncate">부산보훈병원 3D 항공 조감도</h1>
-            <p class="text-[10.5px] text-slate-400 truncate">실측 지형·주차타워·연결통로 고도화</p>
+            <p class="text-[10.5px] text-slate-400 truncate">실측 경사 지형 · 도로망 · 다중 경로 보행 투어</p>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -279,21 +271,23 @@
             <button data-cat="exam" class="cat-chip px-2 py-1 text-[10.5px] font-semibold rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition">검사·영상</button>
             <button data-cat="ward" class="cat-chip px-2 py-1 text-[10.5px] font-semibold rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition">입원병동</button>
             <button data-cat="admin" class="cat-chip px-2 py-1 text-[10.5px] font-semibold rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition">원무·약제</button>
-            <button data-cat="rehab" class="cat-chip px-2 py-1 text-[10.5px] font-semibold rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition">재활·신검</button>
+            <button data-cat="rehab" class="cat-chip px-2 py-1 text-[10.5px] font-semibold rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition">재활·치료</button>
             <button data-cat="etc" class="cat-chip px-2 py-1 text-[10.5px] font-semibold rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 transition">편의·주차</button>
           </div>
         </div>
 
-        <!-- 6 Camera Presets -->
+        <!-- 8 Camera Presets -->
         <div class="pt-1.5 border-t border-slate-700/70">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">카메라 시점</div>
-          <div class="grid grid-cols-3 gap-1">
-            <button data-cam="aerial" class="cam-btn px-1.5 py-1.5 text-[10.5px] font-bold rounded-lg bg-teal-600 text-white transition">항공뷰</button>
-            <button data-cam="frontRow" class="cam-btn px-1.5 py-1.5 text-[10.5px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">정면(앞줄)</button>
-            <button data-cam="backRow" class="cam-btn px-1.5 py-1.5 text-[10.5px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">정면(뒷줄)</button>
-            <button data-cam="top" class="cam-btn px-1.5 py-1.5 text-[10.5px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">상단평면</button>
-            <button data-cam="bridgeZoom" class="cam-btn px-1.5 py-1.5 text-[10.5px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">본관↔별관</button>
-            <button data-cam="yoyangBridge" class="cam-btn px-1.5 py-1.5 text-[10.5px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">요양↔별관</button>
+          <div class="grid grid-cols-4 gap-1">
+            <button data-cam="aerial" class="cam-btn px-1 py-1.5 text-[10px] font-bold rounded-lg bg-teal-600 text-white transition">항공뷰</button>
+            <button data-cam="frontRow" class="cam-btn px-1 py-1.5 text-[10px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">정면(앞줄)</button>
+            <button data-cam="backRow" class="cam-btn px-1 py-1.5 text-[10px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">정면(뒷줄)</button>
+            <button data-cam="top" class="cam-btn px-1 py-1.5 text-[10px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">상단평면</button>
+            <button data-cam="back" class="cam-btn px-1 py-1.5 text-[10px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">후면·통로</button>
+            <button data-cam="bridgeZoom" class="cam-btn px-1 py-1.5 text-[10px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">본관↔별관</button>
+            <button data-cam="yoyangBridge" class="cam-btn px-1 py-1.5 text-[10px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">요양↔별관</button>
+            <button data-cam="rehabBridge" class="cam-btn px-1 py-1.5 text-[10px] font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">재활↔동관</button>
           </div>
         </div>
 
@@ -368,7 +362,7 @@
           </button>
         </div>
 
-        <!-- Preset Popular Routes (Showcasing real Bon-gwan -> Byeol-gwan 1F -> Yoyang 1F!) -->
+        <!-- Preset Popular Routes -->
         <div class="pt-1.5 border-t border-slate-700/70">
           <div class="text-[10px] font-bold text-slate-400 mb-1">추천 동선 바로보기</div>
           <div class="flex flex-wrap gap-1">
@@ -410,9 +404,7 @@
     </div>
   </aside>
 
-  <!-- =====================================================================
-       RIGHT DETAIL PANEL
-       ===================================================================== -->
+  <!-- RIGHT DETAIL PANEL -->
   <aside id="detail-panel" class="mobile-sheet-hidden bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-xl shadow-2xl">
     <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-700/70 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -485,10 +477,8 @@
     </div>
   </aside>
 
-  <!-- =====================================================================
-       FLOATING TOUR MINI-PLAYER
-       ===================================================================== -->
-  <div id="tour-player-bar" class="hidden fixed left-2 right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 bottom-[66px] md:bottom-12 z-30 md:w-[540px] bg-slate-950/94 backdrop-blur-md border border-amber-400/75 rounded-2xl p-2.5 shadow-2xl space-y-1.5">
+  <!-- FLOATING TOUR MINI-PLAYER -->
+  <div id="tour-player-bar" class="hidden fixed left-2 right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 bottom-[66px] md:bottom-12 z-30 md:w-[580px] bg-slate-950/94 backdrop-blur-md border border-amber-400/75 rounded-2xl p-2.5 shadow-2xl space-y-1.5">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
@@ -497,33 +487,43 @@
       <button id="btn-tour-close-bar" class="text-[10.5px] font-bold text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-slate-800 shrink-0">✕</button>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5">
+      <button id="btn-tour-prev" class="px-2 py-1 text-[10.5px] font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 shrink-0 transition" title="이전 단계">
+        ◀ 이전
+      </button>
       <button id="btn-tour-play" class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-teal-600 hover:bg-teal-500 text-white shrink-0 transition">
         ▶ 재생
+      </button>
+      <button id="btn-tour-next" class="px-2 py-1 text-[10.5px] font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 shrink-0 transition" title="다음 단계">
+        다음 ▶
       </button>
       <button id="btn-tour-reset" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 shrink-0 transition" title="처음부터">
         ↺
       </button>
-      <input id="tour-progress-slider" type="range" min="0" max="1000" value="0" class="tour-slider flex-1" />
+      <input id="tour-progress-slider" type="range" min="0" max="1000" value="0" class="tour-slider flex-1 min-w-[60px]" />
       <span id="tour-progress-pct" class="text-[10.5px] font-bold text-amber-300 w-8 text-right shrink-0">0%</span>
     </div>
 
-    <div class="flex items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1">
+        <span class="text-[10px] text-slate-400 font-semibold">아바타:</span>
+        <button data-avatar="both" class="avatar-btn px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-600 text-white transition">행복이+태극이</button>
+        <button data-avatar="haengbok" class="avatar-btn px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">행복이</button>
+        <button data-avatar="taegeuk" class="avatar-btn px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">태극이</button>
+      </div>
       <div class="flex items-center gap-1">
         <span class="text-[10px] text-slate-400 font-semibold">속도:</span>
         <button data-speed="1" class="speed-btn px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-600 text-white">1x</button>
         <button data-speed="1.5" class="speed-btn px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-800 text-slate-300">1.5x</button>
         <button data-speed="2.5" class="speed-btn px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-800 text-slate-300">2.5x</button>
+        <button id="btn-cam-follow" class="ml-1 px-2 py-0.5 text-[10px] font-bold rounded bg-sky-600 text-white border border-sky-400/50 transition">
+          📷 따라가기 ON
+        </button>
       </div>
-      <button id="btn-cam-follow" class="px-2 py-0.5 text-[10px] font-bold rounded bg-sky-600 text-white border border-sky-400/50 transition">
-        📷 카메라 따라가기 ON
-      </button>
     </div>
   </div>
 
-  <!-- =====================================================================
-       MOBILE COMPACT PREVIEW CHIP (< 768px ONLY)
-       ===================================================================== -->
+  <!-- MOBILE COMPACT PREVIEW CHIP (< 768px ONLY) -->
   <div id="mobile-preview-chip" class="hidden md:hidden fixed left-2 right-2 bottom-[66px] z-30 bg-slate-900/95 backdrop-blur-md border border-teal-400/70 rounded-xl px-3 py-2 shadow-2xl flex items-center justify-between gap-2">
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-1.5">
@@ -539,9 +539,7 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       MOBILE BOTTOM NAVIGATION DOCK (< 768px ONLY)
-       ===================================================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION DOCK (< 768px ONLY) -->
   <nav id="mobile-dock" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-2 pt-1.5 grid grid-cols-4 gap-1.5 shadow-2xl">
     <button data-sheet="explore" class="dock-btn py-1.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-800 flex flex-col items-center justify-center gap-0.5 transition">
       <span class="text-sm leading-none">🎛️</span>
@@ -579,9 +577,9 @@
       'use strict';
 
       // =======================================================================
-      // 0. GLOBAL CONSTANTS, POLYFILLS & UI UTILITIES
+      // 0. GLOBAL CONSTANTS, POLYFILLS & ERROR HANDLERS
       // =======================================================================
-      const FONT_STACK = '"Pretendard", "Noto Sans KR", "Malgun Gothic", "Inter", sans-serif';
+      const FONT_STACK = "'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
 
       if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
         CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -618,6 +616,11 @@
         if (overlay) overlay.classList.remove('hidden');
       }
 
+      window.onerror = function (message, source, lineno) {
+        showFatalError('실행 중 오류가 발생했습니다:<br/><code>' + String(message) + ' (line ' + lineno + ')</code>');
+        return false;
+      };
+
       // =======================================================================
       // 1. 3-STAGE CDN FALLBACK FOR THREE.JS r128 UMD
       // =======================================================================
@@ -647,7 +650,7 @@
       }
 
       // =======================================================================
-      // 2. BUILT-IN SimpleOrbitControls (Desktop Mouse + Mobile Touch)
+      // 2. BUILT-IN SimpleOrbitControls (Mouse + Mobile Touch)
       // =======================================================================
       function SimpleOrbitControls(camera, domElement) {
         this.camera = camera;
@@ -657,7 +660,7 @@
         this.enableDamping = true;
         this.dampingFactor = 0.08;
         this.minDistance = 16;
-        this.maxDistance = 250;
+        this.maxDistance = 260;
         this.minPolarAngle = 0.05;
         this.maxPolarAngle = Math.PI / 2 - 0.03;
 
@@ -813,13 +816,12 @@
       function init3DApp() {
         var THREE = window.THREE;
 
-        function setTextureSRGB(tex) {
-          if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        function setTexColorSpace(tex) {
+          if (THREE.SRGBColorSpace && 'colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
           else if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
         }
 
-        // Architectural Constants
-        var FLOOR_H = 3.1;
+        var FLOOR_H = 3.0;
         var FLOOR_GAP = 0.14;
         var TEXT_SCALES = [
           { key: 'std', label: '표준', mult: 0.90 },
@@ -830,637 +832,609 @@
         var facadeMode = 'full';    // DEFAULT: 2줄 전체
 
         // =====================================================================
-        // 4. PHOTO-ACCURATE BUILDING DATA, PARKING HEIGHTS & 8 CORRIDORS
+        // 4. THREE.JS SCENE, CAMERA, RENDERER, LIGHTING & ORBIT CONTROLS
+        // =====================================================================
+        var container = document.getElementById('canvas-container');
+        var scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b1222);
+        scene.fog = new THREE.FogExp2(0x0b1222, 0.0020);
+
+        var camera = new THREE.PerspectiveCamera(
+          isMobileViewport() ? 48 : 40,
+          window.innerWidth / window.innerHeight,
+          0.5,
+          680
+        );
+        if (isMobileViewport()) camera.position.set(18, 82, 138);
+        else camera.position.set(14, 68, 114);
+
+        var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        if (THREE.SRGBColorSpace && 'outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+        else if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        var MAX_ANISO = Math.min(
+          renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4,
+          8
+        );
+
+        var hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x334155, 0.78);
+        scene.add(hemiLight);
+
+        var mainLight = new THREE.DirectionalLight(0xffffff, 0.58);
+        mainLight.position.set(65, 115, 80);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.width = 2048;
+        mainLight.shadow.mapSize.height = 2048;
+        mainLight.shadow.camera.near = 10;
+        mainLight.shadow.camera.far = 320;
+        mainLight.shadow.camera.left = -105;
+        mainLight.shadow.camera.right = 105;
+        mainLight.shadow.camera.top = 95;
+        mainLight.shadow.camera.bottom = -95;
+        scene.add(mainLight);
+
+        var fillLight = new THREE.DirectionalLight(0xdbeafe, 0.28);
+        fillLight.position.set(-70, 55, -75);
+        scene.add(fillLight);
+
+        var controls = new SimpleOrbitControls(camera, renderer.domElement);
+        controls.target.set(5, 8, 4);
+        controls.update();
+
+        // =====================================================================
+        // 5. OFFICIAL HOSPITAL BUILDINGS, 8 BRIDGES & OUTDOOR CONNECTORS
         // =====================================================================
         var BUILDINGS = [
-          // ---------------- BACK ROW (고지대 · 백양산측, EL +2 기준) ----------------
+          // ---------------- BACK ROW (고지대 · EL +2) ----------------
           {
-            id: 'yoyang', name: '부산요양병원', shortName: '부산요양병원', row: 'back',
-            zone: '북서측 고지대 (EL +2 지반 · NW-SE 32° 대각선)', color: '#7c3aed', hex: 0x7c3aed,
-            hasSolar: true, roofColor: 0x334155, redAccentBand: true,
-            x: -36, z: -17, w: 18, d: 12, rotY: 0.56,
+            id: 'yoyang',
+            name: '1) 부산요양병원',
+            shortName: '요양병원',
+            row: 'back',
+            zone: '북서측 고지대 (대각선 배치 · 2~5F 병동 통합)',
+            color: '#7c3aed',
+            hex: 0x7c3aed,
+            roofColor: 0x475569,
+            x: -42,
+            z: -23.5,
+            w: 14,
+            d: 22,
+            rotY: 0.56,
+            hasSolar: true,
             floors: [
-              { id: 'yo-b1', label: 'B1',   el: 1, span: 1, isWard: false, cats: ['etc'], summary: '회의실 · 기계실 · 전기실 등', full: '회의실, 기계실, 전기실 등' },
-              { id: 'yo-1',  label: '1F',   el: 2, span: 1, isWard: false, cats: ['admin', 'outpatient'], summary: '요양 원장실 · 원무부 · 진료실 외 3', full: '요양병원 원장실, 운영실장실, 기획혁신부, 총무부, 원무부, 진료실 등' },
-              { id: 'yo-25', label: '2~5F', el: 3, span: 3, isWard: true,  cats: ['ward'], summary: '요양병동 입원실 (2~5층 통합)', full: '병동 입원실 (공식 원내배치도 2~5층 통합 표기)' },
-              { id: 'yo-6',  label: '6F',   el: 6, span: 1, isWard: false, cats: ['etc'], summary: '영양실 · 직원식당 등', full: '영양실, 직원식당 등' }
+              { id: 'yo-b1', label: 'B1', el: 1, span: 1, cats: ['etc'], summary: '회의실 · 기계실 · 전기실', full: '회의실, 기계실, 전기실 등' },
+              { id: 'yo-1',  label: '1F', el: 2, span: 1, cats: ['outpatient', 'admin'], summary: '원장실 · 원무·총무부 · 진료실', full: '요양병원 원장실, 운영실장실, 기획혁신부, 총무부, 원무부, 진료실 등' },
+              { id: 'yo-25', label: '2~5F', el: 3, span: 3, isWard: true, cats: ['ward'], summary: '병동 입원실 (2~5F 통합)', full: '병동 입원실 (공식 원내배치도 기준 2~5층 통합 표기)' },
+              { id: 'yo-6',  label: '6F', el: 6, span: 1, cats: ['etc'], summary: '영양실 · 직원식당', full: '영양실, 직원식당 등 (본관 7F 영양실과 별도 운영)' }
             ]
           },
           {
-            id: 'byeolgwan', name: '별관', shortName: '별관', row: 'back',
-            zone: '중앙 북측 (본관 뒤 · EL +2 지반, 4F 결번)', color: '#16a34a', hex: 0x16a34a,
-            roofColor: 0x2e6f56,
-            x: -11, z: -6.5, w: 22, d: 9.5,
+            id: 'byeolgwan',
+            name: '3) 별관',
+            shortName: '별관',
+            row: 'back',
+            zone: '북측 중앙 (고지대 · EL +2, 4F 결번)',
+            color: '#16a34a',
+            hex: 0x16a34a,
+            roofColor: 0x15803d,
+            x: 0,
+            z: -14.5,
+            w: 28,
+            d: 10,
             floors: [
-              { id: 'byul-1', label: '1F', el: 2, span: 1, isWard: false, cats: ['exam'], summary: '진단검사의학과', full: '진단검사의학과' },
-              { id: 'byul-2', label: '2F', el: 3, span: 1, isWard: true,  cats: ['ward'], summary: '25병동 · 간호실', full: '25병동, 간호실' },
-              { id: 'byul-3', label: '3F', el: 4, span: 1, isWard: true,  cats: ['ward'], summary: '35병동', full: '35병동' },
-              { id: 'byul-5', label: '5F', el: 5, span: 1, isWard: true,  cats: ['ward'], summary: '55병동', full: '55병동' },
-              { id: 'byul-6', label: '6F', el: 6, span: 1, isWard: true,  cats: ['ward'], summary: '65병동 (사랑병동)', full: '65병동(사랑병동)' }
+              { id: 'byul-1', label: '1F', el: 2, span: 1, cats: ['exam'], summary: '진단검사의학과', full: '진단검사의학과 (요양 1F · 본관 3F 연결통로 직결)' },
+              { id: 'byul-2', label: '2F', el: 3, span: 1, isWard: true, cats: ['ward'], summary: '25병동 · 간호실', full: '25병동, 간호실 (본관 5F 연결통로)' },
+              { id: 'byul-3', label: '3F', el: 4, span: 1, isWard: true, cats: ['ward'], summary: '35병동', full: '35병동 (본관 6F · 재활센터 3F 연결통로)' },
+              { id: 'byul-5', label: '5F', el: 5, span: 1, isWard: true, cats: ['ward'], summary: '55병동', full: '55병동 (4층 결번, 본관 7F 연결통로)' },
+              { id: 'byul-6', label: '6F', el: 6, span: 1, isWard: true, cats: ['ward'], summary: '65병동 (사랑병동)', full: '65병동(사랑병동)' }
             ]
           },
           {
-            id: 'rehab', name: '재활센터', shortName: '재활센터', row: 'back',
-            zone: '동측 고지대 (동관 북측 · EL +2 지반, 4F 결번)', color: '#ea580c', hex: 0xea580c,
-            roofColor: 0x2e6f56,
-            x: 21, z: -5.5, w: 19, d: 10,
+            id: 'rehab',
+            name: '4) 재활센터',
+            shortName: '재활센터',
+            row: 'back',
+            zone: '북동측 고지대 (EL +2, 4F 결번)',
+            color: '#ea580c',
+            hex: 0xea580c,
+            roofColor: 0x15803d,
+            x: 39,
+            z: -13.5,
+            w: 24,
+            d: 11,
             floors: [
-              { id: 'reh-1', label: '1F', el: 2, span: 1, isWard: false, cats: ['admin'], summary: '감염관리실', full: '감염관리실' },
-              { id: 'reh-2', label: '2F', el: 3, span: 1, isWard: false, cats: ['rehab'], summary: '중추신경계 재활센터 (운동·작업·언어 등 9실)', full: '중추신경계 재활센터(운동, 무중력보행, 온열, 작업, 소아, 언어, 인지, 연하, ADL 치료실)' },
-              { id: 'reh-3', label: '3F', el: 4, span: 1, isWard: false, cats: ['rehab', 'outpatient'], summary: '진료실 · 근골격계 재활센터(8실) · 마음치유', full: '진료실, 근골격계 재활센터(심장·호흡, 체외충격, 집중, 온열전기, 견인, 기능훈련, 수치료, 근전도), 마음치유센터' },
-              { id: 'reh-5', label: '5F', el: 5, span: 1, isWard: true,  cats: ['ward'], summary: '56병동', full: '56병동' },
-              { id: 'reh-6', label: '6F', el: 6, span: 1, isWard: true,  cats: ['ward'], summary: '66병동', full: '66병동' },
-              { id: 'reh-7', label: '7F', el: 7, span: 1, isWard: false, cats: ['admin'], summary: '의사연구실', full: '의사연구실' }
+              { id: 'reh-1', label: '1F', el: 2, span: 1, cats: ['admin'], summary: '감염관리실', full: '감염관리실 (동관 3F 연결통로 직결)' },
+              { id: 'reh-2', label: '2F', el: 3, span: 1, cats: ['rehab'], summary: '중추신경계 재활센터', full: '중추신경계 재활센터(운동, 무중력보행, 온열, 작업, 소아, 언어, 인지, 연하, ADL 치료실)' },
+              { id: 'reh-3', label: '3F', el: 4, span: 1, cats: ['outpatient', 'rehab'], summary: '진료실 · 근골격계 재활 · 마음치유', full: '진료실, 근골격계 재활센터(심장·호흡, 체외충격, 집중, 온열전기, 견인, 기능훈련, 수치료, 근전도), 마음치유센터' },
+              { id: 'reh-5', label: '5F', el: 5, span: 1, isWard: true, cats: ['ward'], summary: '56병동', full: '56병동 (4층 결번)' },
+              { id: 'reh-6', label: '6F', el: 6, span: 1, isWard: true, cats: ['ward'], summary: '66병동', full: '66병동' },
+              { id: 'reh-7', label: '7F', el: 7, span: 1, cats: ['admin'], summary: '의사연구실', full: '의사연구실 (동관 6F에도 별도 위치)' }
             ]
           },
           {
-            id: 'park1', name: '제1·2주차장', shortName: '제1·2주차장', row: 'back',
-            zone: '북동측 고지대 (재활센터 뒤 다층 주차타워 + 상단 야외주차장)', color: '#475569', hex: 0x475569,
-            isParking: true, parkingStyle: 'steel', parkingSign: '↑ 제1·2주차장 입구 ↑',
-            x: 21, z: -20, w: 18, d: 11,
+            id: 'park1',
+            name: '제1·2주차장',
+            shortName: '제1·2주차',
+            row: 'back',
+            zone: '북동측 최상단 (다층 주차타워 + 야외 주차장)',
+            color: '#475569',
+            hex: 0x475569,
+            roofColor: 0x334155,
+            isParking: true,
+            parkingSign: '제1·2주차장 입구 IN',
+            x: 39,
+            z: -26.5,
+            w: 24,
+            d: 10,
             floors: [
-              { id: 'p1-1', label: '주차', el: 2, span: 2.6, isWard: false, cats: ['etc'], summary: '제1·2주차장 (3~4층 철골 주차타워 + 상단 야외주차장)', full: '재활센터 북측 3~4층 개방형 제1·2주차장 타워 및 최상단 야외 제1주차장' }
-            ]
-          },
-
-          // ---------------- FRONT ROW (저지대 · 백양대로측, GL 0 기준) ----------------
-          {
-            id: 'park4', name: '제4주차장', shortName: '제4주차장', row: 'front',
-            zone: '서측 전면 (본관 바로 서측 · GL 0~EL+2.8 4층 외래전용주차장)', color: '#1d4ed8', hex: 0x475569,
-            isParking: true, parkingStyle: 'openDeck', parkingSign: '외래 전용주차장 (제4주차장 · 4층)',
-            x: -37, z: 18, w: 12, d: 18,
-            floors: [
-              { id: 'p4-1', label: '주차', el: 0, span: 2.8, isWard: false, cats: ['etc'], summary: '외래 전용주차장 (제4주차장 · 4층 개방형)', full: '본관 서측 전면 4층 개방형 외래 전용주차장 (정문 외부 엘리베이터 연결)' }
-            ]
-          },
-          {
-            id: 'bongwan', name: '본관', shortName: '본관', row: 'front',
-            zone: '남측 중앙 (저지대 · GL 0, 4F 결번 · H형 다익 구조)', color: '#2563eb', hex: 0x2563eb,
-            roofColor: 0x2e6f56, hasEmergencyCanopy: true,
-            x: -13, z: 18, w: 28, d: 11,
-            // Recessed side wings so the 4 stacked Byeol-gwan bridges at x=-19.5..-6 are 100% exposed!
-            wings: [
-              { dx: 12.5, dz: -7.5, w: 6.5, d: 5.5 },
-              { dx: -12.5, dz: -7.5, w: 5.5, d: 5.0 }
-            ],
-            floors: [
-              { id: 'bon-b1', label: 'B1', el: -1, span: 1, isWard: false, cats: ['etc'], summary: '종교관 · 일반식당 · 의학공학 · 전기·기계실 외 3', full: '신관지하 종교관(기독교·불교·천주교), 이발소, 본관지하 전기실, 기계실, 의학공학실, 약품창고, 세탁실, 일반식당' },
-              { id: 'bon-1',  label: '1F', el: 0,  span: 1, isWard: false, cats: ['outpatient', 'exam', 'admin', 'etc'], summary: '내과 · 영상의학 · 채혈 · 약제 · 원무 · 안심응급실 외 6', full: '내과, 영상의학과, 채혈실, 약제실, 원무1부, 원무2부(국비·사비), 종합안내센터, 편의점, 고엽제상담, 안심응급실, 응급야간수납, 고객지원과' },
-              { id: 'bon-2',  label: '2F', el: 1,  span: 1, isWard: false, cats: ['outpatient', 'exam'], summary: '수술실 · 외과 · 신경 · 순환기 · 심혈관센터 외 6', full: '수술실, 가정의학과, 신경과, 비뇨기과, 정신건강의학과, 외과, 신경외과, 순환기내과, 심혈관센터, 중앙공급실, 외래처치·검사실' },
-              { id: 'bon-3',  label: '3F', el: 2,  span: 1, isWard: false, cats: ['outpatient', 'exam', 'admin'], summary: '중환자실 · 병리 · 치과 · 진단검사 · 정보운영 외 3', full: '병리과, 중환자실, 치과, 정보운영과, 심리검사실, 콜센터, 진단검사의학과, 무균조제실' },
-              { id: 'bon-5',  label: '5F', el: 3,  span: 1, isWard: true,  cats: ['ward'], summary: '51 · 52 · 53병동(통합) · 3병동', full: '51병동, 52병동(간호간병통합), 53병동(간호간병통합), 3병동' },
-              { id: 'bon-6',  label: '6F', el: 4,  span: 1, isWard: true,  cats: ['ward'], summary: '61 · 62 · 63병동 (간호간병통합)', full: '61병동, 62병동, 63병동(간호간병통합서비스병동)' },
-              { id: 'bon-7',  label: '7F', el: 5,  span: 1, isWard: false, cats: ['etc'], summary: '영양실', full: '영양실' }
-            ]
-          },
-          {
-            id: 'donggwan', name: '동관', shortName: '동관', row: 'front',
-            zone: '남동측 (저지대 · GL 0, 4F 결번)', color: '#ca8a04', hex: 0xca8a04,
-            hasSolar: true, roofColor: 0x2e6f56,
-            x: 20, z: 21, w: 22, d: 10,
-            wings: [
-              { dx: -4, dz: -6.5, w: 10, d: 3.5 }
-            ],
-            floors: [
-              { id: 'dong-b1', label: 'B1', el: -1, span: 1, isWard: false, cats: ['rehab', 'etc'], summary: '보장구센터', full: '보장구센터' },
-              { id: 'dong-1',  label: '1F', el: 0,  span: 1, isWard: false, cats: ['outpatient', 'admin', 'etc'], summary: '안과 · 이비인후 · 한방 · 주사 · 원무 · 약제 · 카페', full: '안과, 이비인후과, 한방진료과, 주사실, 동관원무접수창구, 동관약제실, 카페, 신체검사장(동쪽 출입구)' },
-              { id: 'dong-2',  label: '2F', el: 1,  span: 1, isWard: false, cats: ['outpatient', 'exam'], summary: '피부 · 산부인 · 소아 · 검진 · 내시경 · 소화기', full: '피부과, 산부인과, 소아청소년과, 건강검진실, 내시경센터, 소화기병센터(소화기내과)' },
-              { id: 'dong-3',  label: '3F', el: 2,  span: 1, isWard: false, cats: ['outpatient', 'exam', 'admin'], summary: '정형외과 · 인공신장실 · 생리기능 · 보건의료정보', full: '생리기능검사실, 보건의료정보관리과, 정형외과, 인공신장실 (55·66병동 경유 연결복도)', extraNote: '※ 원문 표기: 55·66병동 경유 연결복도 안내 포함' },
-              { id: 'dong-5',  label: '5F', el: 3,  span: 1, isWard: false, cats: ['admin'], summary: '병원장실 · 기조실 · 교육연구 · 진료협력 외 2', full: '병원장실, 기획조정실장실, 교육연구실, 적정진료실, 진료협력센터, 공공보건의료사업실' },
-              { id: 'dong-6',  label: '6F', el: 4,  span: 1, isWard: false, cats: ['admin'], summary: '의사연구실 · 의학도서관', full: '의사연구실, 의학도서관' },
-              { id: 'dong-7',  label: '7F', el: 5,  span: 1, isWard: false, cats: ['admin', 'etc'], summary: '대강당 · 심사부 · 노조 · 마음동행 · 사회사업 외 1', full: '대강당, 노동조합사무실, 심사부, 산업안전보건관리실, 마음동행센터, 사회사업프로그램실' }
+              { id: 'p1-1', label: '주차', el: 2, span: 2.6, cats: ['etc'], summary: '제1·2주차장 (다층 타워)', full: '재활센터 뒤편 다층 철골 주차타워 및 최상단 야외 주차장' }
             ]
           },
 
-          // ---------------- AUXILIARY EAST BUILDINGS ----------------
+          // ---------------- FRONT ROW (저지대 · GL 0) ----------------
           {
-            id: 'funeral', name: '장례식장', shortName: '장례식장', row: 'aux',
-            zone: '동측 (체육공원 남측 · 신체검사장 북측 · GL 0)', color: '#64748b', hex: 0x64748b,
-            roofColor: 0xcbd5e1,
-            x: 42, z: 6, w: 14, d: 13,
+            id: 'park4',
+            name: '제4주차장',
+            shortName: '제4주차장',
+            row: 'front',
+            zone: '남서측 정문 옆 (외래 전용 4층 주차타워)',
+            color: '#475569',
+            hex: 0x475569,
+            roofColor: 0x334155,
+            isParking: true,
+            parkingSign: '외래 전용주차장',
+            x: -46,
+            z: 20,
+            w: 12,
+            d: 15,
             floors: [
-              { id: 'fun-b1', label: 'B1', el: -1, span: 1, isWard: false, cats: ['etc'], summary: '염습실 · 안치실 · 영결식장', full: '염습실, 안치실, 영결식장' },
-              { id: 'fun-1',  label: '1F', el: 0,  span: 1, isWard: false, cats: ['etc'], summary: '상담실 · 용품점 · 빈소 3실 · 주방 · 매점', full: '상담실 및 장례용품점, 빈소 3실, 주방, 매점' },
-              { id: 'fun-2',  label: '2F', el: 1,  span: 1, isWard: false, cats: ['etc'], summary: '빈소 5실 · 휴게실', full: '빈소 5실, 휴게실' }
+              { id: 'p4-1', label: '주차', el: 0, span: 2.8, cats: ['etc'], summary: '외래 전용주차장 (제4주차장)', full: '본관 서측 4층 개방형 외래 전용주차장 (정문 외부 엘리베이터 인접)' }
             ]
           },
           {
-            id: 'exam', name: '신체검사장', shortName: '신체검사장', row: 'aux',
-            zone: '남동측 (장례식장 바로 남측 · 동관 동측 · GL 0)', color: '#0284c7', hex: 0x0284c7,
-            roofColor: 0x2e6f56, hasIntermediateShaft: true,
-            x: 41, z: 21, w: 12, d: 10,
+            id: 'bongwan',
+            name: '2) 본관',
+            shortName: '본관',
+            row: 'front',
+            zone: '남측 중앙 (저지대 · GL 0, 4F 결번)',
+            color: '#2563eb',
+            hex: 0x2563eb,
+            roofColor: 0x15803d,
+            x: -11.5,
+            z: 20,
+            w: 51,
+            d: 11,
+            hasEmergencyCanopy: true,
+            wings: [
+              { dx: -15.5, dz: -9.0, w: 18, d: 7, minEl: 0, maxEl: 3 },
+              { dx: 22.5,  dz: -9.5, w: 6,  d: 8, minEl: 0, maxEl: 4 }
+            ],
             floors: [
-              { id: 'ex-b1', label: 'B1', el: -1, span: 1, isWard: false, cats: ['exam', 'rehab'], summary: '출입구 (동관 1F 후문 ELV)', full: '신체검사장 B1 출입구 (동관 1F 후문 경유 ELV 이용)' },
-              { id: 'ex-3',  label: '3F', el: 4,  span: 1, isWard: false, cats: ['rehab'], summary: '재활체육관', full: '재활체육관' },
-              { id: 'ex-5',  label: '5F', el: 5,  span: 1, isWard: false, cats: ['exam', 'rehab'], summary: '신검과 · 신체검사장 (동관 1F 후문 ELV)', full: '신검과 · 신체검사장 (국가유공자·고엽제 신체검사, 동관 1F 후문 ELV 이용)' }
+              { id: 'bon-b1', label: 'B1', el: -1, span: 1, cats: ['etc', 'admin'], summary: '종교관 · 이발소 · 기계·전기실 · 일반식당', full: '신관지하 종교관(기독교·불교·천주교), 이발소, 본관지하 전기실, 기계실, 의학공학실, 약품창고, 세탁실, 일반식당' },
+              { id: 'bon-1',  label: '1F', el: 0,  span: 1, cats: ['outpatient', 'exam', 'admin', 'etc'], summary: '내과 · 영상의학 · 채혈 · 약제 · 원무 · 응급실', full: '내과, 영상의학과, 채혈실, 약제실, 원무1부, 원무2부(국비·사비 외래접수), 종합안내센터, 편의점, 고엽제상담, 응급실, 응급야간수납, 회의실, 고객지원과' },
+              { id: 'bon-2',  label: '2F', el: 1,  span: 1, cats: ['outpatient', 'exam'], summary: '수술실 · 신경·외과·순환기내과 · 심혈관센터', full: '수술실, 가정의학과, 신경과, 비뇨기과, 정신건강의학과, 외과, 신경외과, 순환기내과(심장내과), 심혈관센터, 중앙공급실, 외래처치 및 검사실' },
+              { id: 'bon-3',  label: '3F', el: 2,  span: 1, cats: ['outpatient', 'exam', 'ward', 'admin'], summary: '중환자실 · 병리과 · 치과 · 진단검사 · 콜센터', full: '병리과, 중환자실, 치과, 정보운영과, 심리검사실, 콜센터, 진단검사의학과, 무균조제실' },
+              { id: 'bon-5',  label: '5F', el: 3,  span: 1, isWard: true, cats: ['ward'], summary: '51·52·53병동(간호간병통합) · 3병동', full: '51병동, 52병동(간호간병통합), 53병동(간호간병통합), 3병동 (4층 결번)' },
+              { id: 'bon-6',  label: '6F', el: 4,  span: 1, isWard: true, cats: ['ward'], summary: '61·62·63병동(간호간병통합)', full: '61병동, 62병동, 63병동(간호간병통합서비스병동)' },
+              { id: 'bon-7',  label: '7F', el: 5,  span: 1, cats: ['etc'], summary: '영양실', full: '영양실 (별관 5F 연결통로)' }
+            ]
+          },
+          {
+            id: 'donggwan',
+            name: '5) 동관',
+            shortName: '동관',
+            row: 'front',
+            zone: '남동측 전면 (저지대 · GL 0, 4F 결번, 태양광)',
+            color: '#ca8a04',
+            hex: 0xca8a04,
+            roofColor: 0x15803d,
+            x: 39,
+            z: 20.5,
+            w: 24,
+            d: 11,
+            hasSolar: true,
+            floors: [
+              { id: 'dong-b1', label: 'B1', el: -1, span: 1, cats: ['rehab', 'etc'], summary: '보장구센터', full: '보장구센터' },
+              { id: 'dong-1',  label: '1F', el: 0,  span: 1, cats: ['outpatient', 'admin', 'etc'], summary: '안과·이비인후·한방 · 원무·약제 · 카페', full: '안과, 이비인후과, 한방진료과, 주사실, 동관원무접수창구, 동관약제실, 카페, 신체검사장(동쪽 출입구 이용)' },
+              { id: 'dong-2',  label: '2F', el: 1,  span: 1, cats: ['outpatient', 'exam'], summary: '피부·산부인·소아과 · 검진 · 내시경 · 소화기', full: '피부과, 산부인과, 소아청소년과, 건강검진실, 내시경센터, 소화기병센터(소화기내과)' },
+              { id: 'dong-3',  label: '3F', el: 2,  span: 1, cats: ['outpatient', 'exam', 'admin'], summary: '정형외과 · 인공신장실 · 생리기능검사', full: '생리기능검사실, 보건의료정보관리과, 정형외과, 인공신장실 (55·66병동 경유 연결복도)' },
+              { id: 'dong-5',  label: '5F', el: 3,  span: 1, cats: ['admin'], summary: '병원장실 · 기획조정 · 진료협력센터', full: '병원장실, 기획조정실장실, 교육연구실, 적정진료실, 진료협력센터, 공공보건의료사업실 (4층 결번)' },
+              { id: 'dong-6',  label: '6F', el: 4,  span: 1, cats: ['admin'], summary: '의사연구실 · 의학도서관', full: '의사연구실, 의학도서관' },
+              { id: 'dong-7',  label: '7F', el: 5,  span: 1, cats: ['admin', 'etc'], summary: '대강당 · 노조 · 심사부 · 마음동행센터', full: '대강당, 노동조합사무실, 심사부, 산업안전보건관리실, 마음동행센터, 사회사업프로그램실' }
+            ]
+          },
+          {
+            id: 'funeral',
+            name: '6) 장례식장',
+            shortName: '장례식장',
+            row: 'front',
+            zone: '동측 끝 (체육공원 남측 · GL 0)',
+            color: '#64748b',
+            hex: 0x64748b,
+            roofColor: 0x94a3b8,
+            x: 61,
+            z: 4.5,
+            w: 15,
+            d: 13,
+            floors: [
+              { id: 'fun-b1', label: 'B1', el: -1, span: 1, cats: ['etc'], summary: '염습실 · 안치실 · 영결식장', full: '염습실, 안치실, 영결식장' },
+              { id: 'fun-1',  label: '1F', el: 0,  span: 1, cats: ['etc'], summary: '상담실 · 빈소 3실 · 주방 · 매점', full: '상담실 및 장례용품점, 빈소 3실, 주방, 매점' },
+              { id: 'fun-2',  label: '2F', el: 1,  span: 1, cats: ['etc'], summary: '빈소 5실 · 휴게실', full: '빈소 5실, 휴게실' }
+            ]
+          },
+
+          // ---------------- AUXILIARY (동관 동측 / 장례식장 남측) ----------------
+          {
+            id: 'exam',
+            name: '신체검사장',
+            shortName: '신검장',
+            row: 'aux',
+            zone: '장례식장 남측 · 동관 동측 (동관 1F 후문 ELV 이용)',
+            color: '#0284c7',
+            hex: 0x0284c7,
+            roofColor: 0x15803d,
+            x: 61,
+            z: 20.5,
+            w: 14,
+            d: 11,
+            hasIntermediateShaft: true,
+            floors: [
+              { id: 'ex-b1', label: 'B1', el: -1, span: 1, cats: ['exam'], summary: '신체검사장 출입구', full: '신체검사장 출입구 (동관 1F 후문 경유 엘리베이터 이용)', extraNote: '※ 동관 1F 동쪽 출입구 경유 엘리베이터 이용' },
+              { id: 'ex-3',  label: '3F', el: 4,  span: 1, cats: ['rehab'], summary: '재활체육관', full: '재활체육관' },
+              { id: 'ex-5',  label: '5F', el: 5,  span: 1, cats: ['exam'], summary: '신검과 · 신체검사장', full: '신검과, 신체검사장 (국가유공자·고엽제)', extraNote: '※ 동관 1F 동쪽 출입구 → 신체검사장 ELV 이용' }
             ]
           }
         ];
 
-        // 8 Official Photo-Verified 3D Connecting Bridges
-        // CRITICAL: NO direct Bon-gwan <-> Yoyang bridge! Yoyang 1F connects to Byeol-gwan 1F west end right beside Bon-gwan 3F <-> Byeol-gwan 1F.
         var BRIDGES = [
           {
-            id: 'br-yo-byul',
+            id: 'br-yo-byul', from: 'yo-1', to: 'byul-1', el: 2,
             leftLabel: '요양 1F', rightLabel: '별관 1F',
-            el: 2, from: 'yo-1', to: 'byul-1',
-            p1: [-28.8, -11.5], p2: [-21.8, -6.5],
+            p1: [-29.8, -17.1], p2: [-14.0, -14.5],
             signOffsetY: 3.1,
-            desc: '부산요양병원 1F 남동측에서 별관 1F 서측(본관 3F↔별관 1F 연결통로 바로 옆)으로 이어지는 대각선 연결통로 (EL +2). 본관에서는 별관 1F 연결통로를 거쳐 이동합니다.'
+            desc: '부산요양병원 1층 남동측에서 별관 1층 서측(본관 연결통로 옆)으로 이어지는 EL +2 수평 연결통로'
           },
           {
-            id: 'br-bon-byul-1',
+            id: 'br-byul1-bon3', from: 'byul-1', to: 'bon-3', el: 2,
             leftLabel: '별관 1F', rightLabel: '본관 3F',
-            el: 2, from: 'byul-1', to: 'bon-3',
-            p1: [-19.2, -1.75], p2: [-19.2, 12.5],
-            signOffsetY: 2.3, signOffsetZ: -2.2,
-            desc: '별관 1F 서측(요양병원 연결통로 바로 옆)과 본관 3F을 직결하는 메인 연결복도 (EL +2)'
+            p1: [-10.5, -9.5], p2: [-10.5, 14.5],
+            signOffsetZ: -4.0, signOffsetY: 2.8,
+            desc: '별관 1층(진단검사의학과) ↔ 본관 3층(중환자실·치과) EL +2 메인 연결통로'
           },
           {
-            id: 'br-bon-byul-2',
+            id: 'br-byul2-bon5', from: 'byul-2', to: 'bon-5', el: 3,
             leftLabel: '별관 2F', rightLabel: '본관 5F',
-            el: 3, from: 'byul-2', to: 'bon-5',
-            p1: [-14.2, -1.75], p2: [-14.2, 12.5],
-            signOffsetY: 2.7, signOffsetZ: 1.8,
-            desc: '본관 5F(53병동)과 별관 2F(25병동)을 직결하는 병동 연결복도 (EL +3)'
+            p1: [-5.0, -9.5], p2: [-5.0, 14.5],
+            signOffsetZ: 3.5, signOffsetY: 2.8,
+            desc: '별관 2층(25병동) ↔ 본관 5층(51·52·53병동) EL +3 병동 연결통로'
           },
           {
-            id: 'br-bon-byul-3',
+            id: 'br-byul3-bon6', from: 'byul-3', to: 'bon-6', el: 4,
             leftLabel: '별관 3F', rightLabel: '본관 6F',
-            el: 4, from: 'byul-3', to: 'bon-6',
-            p1: [-9.2, -1.75], p2: [-9.2, 12.5],
-            signOffsetY: 2.3, signOffsetZ: -2.2,
-            desc: '본관 6F(61~63병동)과 별관 3F(35병동)을 잇는 병동 연결복도 (EL +4)'
+            p1: [0.5, -9.5], p2: [0.5, 14.5],
+            signOffsetZ: -3.5, signOffsetY: 2.8,
+            desc: '별관 3층(35병동) ↔ 본관 6층(61·62·63병동) EL +4 병동 연결통로'
           },
           {
-            id: 'br-bon-byul-5',
+            id: 'br-byul5-bon7', from: 'byul-5', to: 'bon-7', el: 5,
             leftLabel: '별관 5F', rightLabel: '본관 7F',
-            el: 5, from: 'byul-5', to: 'bon-7',
-            p1: [-4.2, -1.75], p2: [-4.2, 12.5],
-            signOffsetY: 2.8, signOffsetZ: 1.8,
-            desc: '본관 7F(영양실)과 별관 5F(55병동)을 잇는 상부 연결복도 (EL +5)'
+            p1: [6.0, -9.5], p2: [6.0, 14.5],
+            signOffsetZ: 4.0, signOffsetY: 2.8,
+            desc: '별관 5층(55병동) ↔ 본관 7층(영양실) EL +5 연결통로'
           },
           {
-            id: 'br-bon-dong',
+            id: 'br-bon3-dong3', from: 'bon-3', to: 'dong-3', el: 2,
             leftLabel: '본관 3F', rightLabel: '동관 3F',
-            el: 2, from: 'bon-3', to: 'dong-3',
-            p1: [1.0, 18.0], p2: [9.0, 18.0],
+            p1: [14.0, 20.0], p2: [27.0, 20.0],
             signOffsetY: 2.8,
-            desc: '중앙 경사로 위를 가로지르는 본관 3F ↔ 동관 3F 대형 스카이브리지 (↑ 동관 / 본관 →, EL +2)'
+            desc: '중앙 경사로 상부를 가로지르는 본관 3층 ↔ 동관 3층(정형외과·인공신장실) 스카이브리지'
           },
           {
-            id: 'br-byul-reh',
+            id: 'br-byul3-reh3', from: 'byul-3', to: 'reh-3', el: 4,
             leftLabel: '별관 3F', rightLabel: '재활 3F',
-            el: 4, from: 'byul-3', to: 'reh-3',
-            p1: [0.0, -6.0], p2: [11.5, -6.0],
+            p1: [14.0, -14.5], p2: [27.0, -14.5],
             signOffsetY: 2.8,
-            desc: '상부 진입로 위를 가로질러 별관 3F(35병동)과 재활센터 3F(근골격계 재활)을 연결 (EL +4)'
+            desc: '별관 3층(35병동) ↔ 재활센터 3층(근골격계 재활·마음치유센터) EL +4 스카이브리지'
           },
           {
-            id: 'br-dong-reh',
+            id: 'br-reh1-dong3', from: 'reh-1', to: 'dong-3', el: 2,
             leftLabel: '재활 1F', rightLabel: '동관 3F',
-            el: 2, from: 'reh-1', to: 'dong-3',
-            p1: [21.5, -0.5], p2: [21.5, 16.0],
+            p1: [39.0, -8.0], p2: [39.0, 15.0],
             signOffsetY: 2.8,
-            desc: '장례식장 진입로 위를 가로질러 재활센터 1F(감염관리실)과 동관 3F(정형외과·인공신장실)을 수평 연결 (EL +2)'
+            desc: '장례식장 진입로 상부를 가로지르는 재활센터 1층(감염관리실) ↔ 동관 3층 EL +2 연결통로'
           }
         ];
 
         var OUTDOOR_LINKS = [
-          { from: 'bon-1',  to: 'dong-1', cost: 3.6, label: '지상 중앙도로 횡단 (본관 1F ↔ 동관 1F)' },
-          { from: 'dong-1', to: 'ex-b1',  cost: 2.2, label: '동관 1F 후문 ELV 통로' },
-          { from: 'dong-1', to: 'fun-1',  cost: 3.5, label: '지상 동쪽 이동 (동관 1F ↔ 장례식장 1F)' },
-          { from: 'p4-1',   to: 'bon-1',  cost: 2.2, label: '전면 광장 도보 이동 (제4주차장 ↔ 본관 1F)' },
-          { from: 'p1-1',   to: 'reh-1',  cost: 2.2, label: '고지대 주차장 연결 (제1·2주차장 ↔ 재활 1F)' }
+          { from: 'bon-1',  to: 'dong-1', cost: 3.2, label: '본관 1F ↔ 동관 1F 중앙 도로 횡단' },
+          { from: 'dong-1', to: 'ex-b1',  cost: 2.2, label: '동관 1F 동쪽 출입구 → 신체검사장 B1 이동' },
+          { from: 'bon-1',  to: 'p4-1',   cost: 2.6, label: '본관 1F 정문 ↔ 제4주차장 도보' },
+          { from: 'dong-1', to: 'fun-1',  cost: 3.0, label: '동관 1F ↔ 장례식장 1F 지상 도보' },
+          { from: 'reh-1',  to: 'p1-1',   cost: 2.4, label: '재활센터 1F ↔ 제1·2주차장 도보' },
+          { from: 'yo-1',   to: 'bon-1',  cost: 4.8, label: '후문 외부 유리 엘리베이터 경유 지상 도보' }
         ];
 
         // =====================================================================
-        // 5. SCENE, CAMERA, RENDERER & LIGHTING
+        // 6. HIGH-CONTRAST FACADE, BRIDGE & SIGNBOARD TEXTURE GENERATORS
         // =====================================================================
-        var container = document.getElementById('canvas-container');
-        var scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x09101d);
-        scene.fog = new THREE.FogExp2(0x09101d, 0.0020);
+        function createParkingTopTexture() {
+          var canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(0, 0, 512, 512);
 
-        var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 600);
-        camera.position.set(12, isMobileViewport() ? 72 : 60, isMobileViewport() ? 120 : 98);
-
-        var renderer = new THREE.WebGLRenderer({
-          antialias: true,
-          preserveDrawingBuffer: true,
-          powerPreference: 'high-performance'
-        });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        container.appendChild(renderer.domElement);
-
-        var MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
-
-        var controls = new SimpleOrbitControls(camera, renderer.domElement);
-        controls.target.set(3, 8, 5);
-        controls.update();
-
-        scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.88));
-
-        var sunLight = new THREE.DirectionalLight(0xffffff, 0.74);
-        sunLight.position.set(55, 95, 65);
-        sunLight.castShadow = true;
-        sunLight.shadow.mapSize.set(2048, 2048);
-        var sc = 95;
-        sunLight.shadow.camera.left = -sc;
-        sunLight.shadow.camera.right = sc;
-        sunLight.shadow.camera.top = sc;
-        sunLight.shadow.camera.bottom = -sc;
-        sunLight.shadow.bias = -0.0005;
-        scene.add(sunLight);
-
-        var fillLightBack = new THREE.DirectionalLight(0xdbeafe, 0.48);
-        fillLightBack.position.set(-55, 45, -65);
-        scene.add(fillLightBack);
-
-        // =====================================================================
-        // 6. TEXTURE & SPRITE GENERATORS
-        // =====================================================================
-        function balanceTwoLines(ctx, text, maxWidth) {
-          if (ctx.measureText(text).width <= maxWidth) return [text];
-          var tokens = text.split(/,\s*|\s+·\s+|\s+/);
-          var bestSplit = Math.ceil(tokens.length / 2);
-          var minDiff = Infinity;
-          for (var i = 1; i < tokens.length; i++) {
-            var l1 = tokens.slice(0, i).join(' · ');
-            var l2 = tokens.slice(i).join(' · ');
-            var diff = Math.abs(ctx.measureText(l1).width - ctx.measureText(l2).width);
-            if (diff < minDiff) { minDiff = diff; bestSplit = i; }
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+          ctx.lineWidth = 4;
+          for (var x = 28; x <= 484; x += 38) {
+            ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, 155); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x, 355); ctx.lineTo(x, 488); ctx.stroke();
           }
-          return [tokens.slice(0, bestSplit).join(' · '), tokens.slice(bestSplit).join(' · ')];
-        }
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
+          ctx.beginPath(); ctx.arc(256, 256, 54, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#93c5fd';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.fillStyle = '#eff6ff';
+          ctx.font = '800 56px ' + FONT_STACK;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('P', 256, 259);
 
-        function drawLineWithSubtleDots(ctx, text, x, y, mainColor, dotColor) {
-          var parts = text.split(' · ');
-          var curX = x;
-          for (var i = 0; i < parts.length; i++) {
-            ctx.fillStyle = mainColor;
-            ctx.fillText(parts[i], curX, y);
-            curX += ctx.measureText(parts[i]).width;
-            if (i < parts.length - 1) {
-              ctx.fillStyle = dotColor;
-              ctx.fillText(' · ', curX, y);
-              curX += ctx.measureText(' · ').width;
-            }
-          }
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
+          tex.anisotropy = MAX_ANISO;
+          return tex;
         }
+        var PARKING_TOP_TEX = createParkingTopTexture();
 
-        function createFloorFacadeTexture(bldg, floor, mode, scaleMult, isSide) {
+        function createFloorFacadeTexture(bldg, floor, mode, mult, isSide) {
           var cw = isSide ? 1024 : 2048;
-          var ch = floor.span > 1.5 ? 512 : 320;
+          var ch = 320;
           var canvas = document.createElement('canvas');
           canvas.width = cw;
           canvas.height = ch;
           var ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = '#f8fafc';
+          // Clean warm-white signboard background
+          ctx.fillStyle = floor.isWard ? '#fffbeb' : '#f8fafc';
           ctx.fillRect(0, 0, cw, ch);
 
+          // Top colored theme strip & outer frame
           ctx.fillStyle = bldg.color;
-          ctx.fillRect(0, 0, cw, 18);
+          ctx.fillRect(0, 0, cw, 22);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(4, 4, cw - 8, ch - 8);
 
-          // Subtle red architectural accent band for Busan Yoyang Hospital
-          if (bldg.redAccentBand) {
-            ctx.fillStyle = '#991b1b';
-            ctx.fillRect(0, ch - 26, cw, 14);
-          }
-
-          ctx.strokeStyle = bldg.color;
-          ctx.lineWidth = 12;
-          ctx.strokeRect(6, 6, cw - 12, ch - 12);
-
-          var badgeW = isSide ? 200 : 285;
-          var badgeH = ch - 64;
-          var badgeX = 26;
-          var badgeY = 36;
-
+          // Left bold floor badge
+          var badgeW = isSide ? 175 : 230;
           ctx.fillStyle = bldg.color;
           ctx.beginPath();
-          ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 18);
+          ctx.roundRect(26, 46, badgeW, ch - 76, 18);
           ctx.fill();
 
           ctx.fillStyle = '#ffffff';
+          var badgeFontPx = floor.label.length >= 4 ? (isSide ? 56 : 70) : (isSide ? 76 : 92);
+          ctx.font = '800 ' + badgeFontPx + 'px ' + FONT_STACK;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          var badgeSize = floor.label.length > 3 ? (isSide ? 60 : 80) : (isSide ? 80 : 104);
-          ctx.font = '800 ' + badgeSize + 'px ' + FONT_STACK;
-          ctx.fillText(floor.label, badgeX + badgeW / 2, badgeY + badgeH / 2 + 3);
+          ctx.fillText(floor.label, 26 + badgeW / 2, 46 + (ch - 76) / 2 + 2);
 
-          var textX = badgeX + badgeW + 40;
-          var maxW = cw - textX - 38;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
+          // Crisp thin/medium-weight facility text with muted gray middots
+          var textX = 26 + badgeW + 34;
+          var maxW = cw - textX - 36;
+          var rawText = (mode === 'summary' || isSide) ? floor.summary : floor.full;
+          var items = rawText.split(/\s*[,·]\s*/).filter(Boolean);
 
-          if (mode === 'summary') {
-            var fontSize = Math.round((isSide ? 66 : 92) * scaleMult);
-            ctx.font = '600 ' + fontSize + 'px ' + FONT_STACK;
-            while (ctx.measureText(floor.summary).width > maxW && fontSize > 30) {
-              fontSize -= 2;
-              ctx.font = '600 ' + fontSize + 'px ' + FONT_STACK;
-            }
-            drawLineWithSubtleDots(ctx, floor.summary, textX, ch / 2 + 5, '#0f172a', '#94a3b8');
-          } else {
-            var fSize = Math.round((isSide ? 46 : 60) * scaleMult);
-            ctx.font = '500 ' + fSize + 'px ' + FONT_STACK;
-            var lines = balanceTwoLines(ctx, floor.full, maxW);
-            while (Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; })) > maxW && fSize > 24) {
-              fSize -= 2;
-              ctx.font = '500 ' + fSize + 'px ' + FONT_STACK;
-              lines = balanceTwoLines(ctx, floor.full, maxW);
-            }
-            var lineH = fSize * 1.42;
-            var startY = (ch / 2) - ((lines.length - 1) * lineH) / 2 + 5;
-            lines.forEach(function (line, i) {
-              drawLineWithSubtleDots(ctx, line, textX, startY + i * lineH, '#0f172a', '#94a3b8');
+          function drawTokenLine(tokens, yPos, fontPx) {
+            ctx.font = '600 ' + fontPx + 'px ' + FONT_STACK;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            var curX = textX;
+            tokens.forEach(function (tok, idx) {
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(tok, curX, yPos);
+              curX += ctx.measureText(tok).width;
+              if (idx < tokens.length - 1) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(' · ', curX, yPos);
+                curX += ctx.measureText(' · ').width;
+              }
             });
           }
 
+          if (mode === 'summary' || isSide || items.length <= 3) {
+            var px = Math.round((isSide ? 60 : 76) * mult);
+            ctx.font = '600 ' + px + 'px ' + FONT_STACK;
+            var joined = items.join(' · ');
+            while (ctx.measureText(joined).width > maxW && px > 32) {
+              px -= 3;
+              ctx.font = '600 ' + px + 'px ' + FONT_STACK;
+            }
+            drawTokenLine(items, 46 + (ch - 76) / 2 + 2, px);
+          } else {
+            // Split cleanly into 2 balanced lines
+            var mid = Math.ceil(items.length / 2);
+            var line1 = items.slice(0, mid);
+            var line2 = items.slice(mid);
+            var px2 = Math.round(58 * mult);
+            ctx.font = '600 ' + px2 + 'px ' + FONT_STACK;
+            while (
+              (ctx.measureText(line1.join(' · ')).width > maxW || ctx.measureText(line2.join(' · ')).width > maxW) &&
+              px2 > 28
+            ) {
+              px2 -= 2;
+              ctx.font = '600 ' + px2 + 'px ' + FONT_STACK;
+            }
+            drawTokenLine(line1, 118, px2);
+            drawTokenLine(line2, 218, px2);
+          }
+
           var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
+          setTexColorSpace(tex);
           tex.anisotropy = MAX_ANISO;
-          tex.needsUpdate = true;
           return tex;
         }
 
-        // Smart-scaled High-Contrast Bridge Texture (adapts to short & long spans without clipping!)
-        function createBridgeTexture(leftLabel, rightLabel, spanLen) {
-          var cw = spanLen < 10 ? 768 : 1024;
+        function createBridgeTexture(leftLabel, rightLabel, len) {
+          var cw = Math.max(896, Math.round(len * 88));
           var ch = 256;
           var canvas = document.createElement('canvas');
           canvas.width = cw;
           canvas.height = ch;
           var ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = '#061a23';
+          // High-contrast deep dark slate-teal anti-glare bridge exterior
+          ctx.fillStyle = '#091e26';
           ctx.fillRect(0, 0, cw, ch);
+          ctx.fillStyle = '#041218';
+          ctx.fillRect(14, 24, cw - 28, ch - 48);
 
           ctx.strokeStyle = '#2dd4bf';
-          ctx.lineWidth = 18;
-          ctx.strokeRect(9, 9, cw - 18, ch - 18);
+          ctx.lineWidth = 12;
+          ctx.strokeRect(8, 12, cw - 16, ch - 24);
 
-          ctx.fillStyle = 'rgba(20, 184, 166, 0.22)';
-          ctx.beginPath();
-          ctx.roundRect(26, 26, cw - 52, ch - 52, 18);
-          ctx.fill();
-
-          var arrow = spanLen < 10 ? ' ↔ ' : '  ↔  ';
-          var fontSize = spanLen < 10 ? 72 : 84;
-          ctx.font = '800 ' + fontSize + 'px ' + FONT_STACK;
-          var fullStr = leftLabel + arrow + rightLabel;
-          while (ctx.measureText(fullStr).width > cw - 76 && fontSize > 36) {
-            fontSize -= 2;
-            ctx.font = '800 ' + fontSize + 'px ' + FONT_STACK;
+          // Dynamic fit with 14% left/right safety margin so labels NEVER clip into walls
+          var padX = Math.round(cw * 0.14);
+          var usableW = cw - padX * 2;
+          var arrowStr = '  ↔  ';
+          var px = 78;
+          ctx.font = '800 ' + px + 'px ' + FONT_STACK;
+          while (ctx.measureText(leftLabel + arrowStr + rightLabel).width > usableW && px > 32) {
+            px -= 3;
+            ctx.font = '800 ' + px + 'px ' + FONT_STACK;
           }
 
-          var wLeft = ctx.measureText(leftLabel).width;
-          var wArrow = ctx.measureText(arrow).width;
-          var wRight = ctx.measureText(rightLabel).width;
-          var startX = (cw - (wLeft + wArrow + wRight)) / 2;
+          var wL = ctx.measureText(leftLabel).width;
+          var wA = ctx.measureText(arrowStr).width;
+          var wR = ctx.measureText(rightLabel).width;
+          var startX = (cw - (wL + wA + wR)) / 2;
+          var midY = ch / 2 + 3;
 
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = '#020617';
+
+          ctx.strokeText(leftLabel, startX, midY);
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(leftLabel, startX, ch / 2 + 4);
-          ctx.fillStyle = '#fde047';
-          ctx.fillText(arrow, startX + wLeft, ch / 2 + 4);
+          ctx.fillText(leftLabel, startX, midY);
+
+          ctx.strokeText(arrowStr, startX + wL, midY);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(arrowStr, startX + wL, midY);
+
+          ctx.strokeText(rightLabel, startX + wL + wA, midY);
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(rightLabel, startX + wLeft + wArrow, ch / 2 + 4);
+          ctx.fillText(rightLabel, startX + wL + wA, midY);
 
           var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
+          setTexColorSpace(tex);
           tex.anisotropy = MAX_ANISO;
-          tex.needsUpdate = true;
           return tex;
         }
 
         function createBridgeSignSprite(leftLabel, rightLabel, isFrontBack) {
           var canvas = document.createElement('canvas');
-          canvas.width = isFrontBack ? 520 : 760;
-          canvas.height = isFrontBack ? 196 : 136;
+          canvas.width = 440;
+          canvas.height = isFrontBack ? 140 : 104;
           var ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = 'rgba(6, 26, 35, 0.96)';
+          ctx.fillStyle = 'rgba(4, 28, 34, 0.96)';
           ctx.beginPath();
-          ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 34);
+          ctx.roundRect(6, 6, canvas.width - 12, canvas.height - 12, 22);
           ctx.fill();
-
-          ctx.strokeStyle = '#5eead4';
-          ctx.lineWidth = 7;
+          ctx.strokeStyle = '#2dd4bf';
+          ctx.lineWidth = 5;
           ctx.stroke();
 
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-
           if (isFrontBack) {
-            ctx.font = '700 46px ' + FONT_STACK;
+            ctx.font = '800 34px ' + FONT_STACK;
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText('▲ ' + leftLabel, canvas.width / 2, 46);
             ctx.fillStyle = '#ffffff';
-            ctx.fillText('▲ ' + leftLabel, canvas.width / 2, 62);
-            ctx.fillStyle = '#fde047';
-            ctx.fillText('▼ ' + rightLabel, canvas.width / 2, 136);
+            ctx.fillText('▼ ' + rightLabel, canvas.width / 2, 98);
           } else {
-            var arrow = ' ↔ ';
-            ctx.font = '700 50px ' + FONT_STACK;
-            var wL = ctx.measureText(leftLabel).width;
-            var wA = ctx.measureText(arrow).width;
-            var wR = ctx.measureText(rightLabel).width;
-            var sx = (canvas.width - (wL + wA + wR)) / 2;
-            ctx.textAlign = 'left';
+            ctx.font = '800 36px ' + FONT_STACK;
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(leftLabel, sx, 70);
-            ctx.fillStyle = '#fde047';
-            ctx.fillText(arrow, sx + wL, 70);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(rightLabel, sx + wL + wA, 70);
+            ctx.fillText(leftLabel + ' ↔ ' + rightLabel, canvas.width / 2, canvas.height / 2 + 2);
           }
 
           var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
-          tex.anisotropy = MAX_ANISO;
-          var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-          sprite.scale.set(isFrontBack ? 10.0 : 14.0, isFrontBack ? 3.7 : 2.5, 1);
-          sprite.renderOrder = 25;
-          return sprite;
+          setTexColorSpace(tex);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(isFrontBack ? 9.5 : 10.5, isFrontBack ? 3.1 : 2.5, 1);
+          sp.renderOrder = 30;
+          return sp;
         }
 
-        function createSignBoardTexture(text, bgHex, textHex, borderHex) {
+        function createBuildingSprite(name, color) {
           var canvas = document.createElement('canvas');
-          canvas.width = 768;
-          canvas.height = 144;
-          var ctx = canvas.getContext('2d');
-          ctx.fillStyle = bgHex;
-          ctx.fillRect(0, 0, 768, 144);
-          ctx.strokeStyle = borderHex;
-          ctx.lineWidth = 10;
-          ctx.strokeRect(5, 5, 758, 134);
-          ctx.fillStyle = textHex;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = '800 44px ' + FONT_STACK;
-          ctx.fillText(text, 384, 74);
-          var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
-          tex.anisotropy = MAX_ANISO;
-          return tex;
-        }
-
-        function createBuildingSprite(text, colorHex) {
-          var canvas = document.createElement('canvas');
-          canvas.width = 560;
-          canvas.height = 120;
+          canvas.width = 512;
+          canvas.height = 112;
           var ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
           ctx.beginPath();
-          ctx.roundRect(10, 10, 540, 100, 50);
+          ctx.roundRect(8, 10, 496, 92, 46);
           ctx.fill();
-
-          ctx.strokeStyle = colorHex;
-          ctx.lineWidth = 8;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 7;
           ctx.stroke();
 
-          ctx.fillStyle = colorHex;
+          ctx.fillStyle = color;
           ctx.beginPath();
-          ctx.arc(58, 60, 16, 0, Math.PI * 2);
+          ctx.arc(54, 56, 17, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
           ctx.font = '800 42px ' + FONT_STACK;
-          ctx.fillText(text, 90, 62);
-
-          var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
-          tex.anisotropy = MAX_ANISO;
-          var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-          sprite.scale.set(14.5, 3.1, 1);
-          sprite.renderOrder = 30;
-          return sprite;
-        }
-
-        function createRulerSprite(text, isHighlight) {
-          var canvas = document.createElement('canvas');
-          canvas.width = 520;
-          canvas.height = 90;
-          var ctx = canvas.getContext('2d');
-
-          ctx.fillStyle = isHighlight ? 'rgba(9, 30, 38, 0.96)' : 'rgba(15, 23, 42, 0.88)';
-          ctx.beginPath();
-          ctx.roundRect(6, 6, 508, 78, 18);
-          ctx.fill();
-
-          ctx.strokeStyle = isHighlight ? '#2dd4bf' : '#475569';
-          ctx.lineWidth = 5;
-          ctx.stroke();
-
-          ctx.fillStyle = isHighlight ? '#fde047' : '#e2e8f0';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = '700 32px ' + FONT_STACK;
-          ctx.fillText(text, 260, 46);
+          ctx.fillText(name, 272, 58);
 
           var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
-          var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-          sprite.scale.set(14.5, 2.5, 1);
-          return sprite;
+          setTexColorSpace(tex);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(16, 3.5, 1);
+          sp.renderOrder = 25;
+          return sp;
         }
 
-        function createPinSprite(text, bgHex, borderHex) {
+        function createSignBoardTexture(text, bg, tc, bd) {
           var canvas = document.createElement('canvas');
-          canvas.width = 256;
+          canvas.width = 512;
           canvas.height = 128;
           var ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = bgHex;
-          ctx.beginPath();
-          ctx.roundRect(12, 12, 232, 86, 43);
-          ctx.fill();
-          ctx.strokeStyle = borderHex;
-          ctx.lineWidth = 8;
-          ctx.stroke();
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, 512, 128);
+          ctx.strokeStyle = bd || '#ffffff';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(5, 5, 502, 118);
 
-          ctx.beginPath();
-          ctx.moveTo(108, 98);
-          ctx.lineTo(148, 98);
-          ctx.lineTo(128, 122);
-          ctx.closePath();
-          ctx.fillStyle = bgHex;
-          ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = tc || '#ffffff';
+          ctx.font = '800 46px ' + FONT_STACK;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = '800 44px ' + FONT_STACK;
-          ctx.fillText(text, 128, 56);
+          ctx.fillText(text, 256, 66);
 
           var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
-          var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-          sprite.scale.set(8.2, 4.1, 1);
-          sprite.renderOrder = 40;
-          return sprite;
-        }
-
-        function createElvBadgeSprite(text) {
-          var canvas = document.createElement('canvas');
-          canvas.width = 360;
-          canvas.height = 84;
-          var ctx = canvas.getContext('2d');
-
-          ctx.fillStyle = 'rgba(8, 47, 73, 0.94)';
-          ctx.beginPath();
-          ctx.roundRect(6, 6, 348, 72, 20);
-          ctx.fill();
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#e0f2fe';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = '700 30px ' + FONT_STACK;
-          ctx.fillText(text, 180, 44);
-
-          var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
-          var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-          sprite.scale.set(9.5, 2.2, 1);
-          sprite.renderOrder = 35;
-          return sprite;
-        }
-
-        function createLandmarkPillSprite(text, bgColor, borderColor, textColor) {
-          var canvas = document.createElement('canvas');
-          canvas.width = 340;
-          canvas.height = 76;
-          var ctx = canvas.getContext('2d');
-          ctx.fillStyle = bgColor || 'rgba(15, 23, 42, 0.88)';
-          ctx.beginPath();
-          ctx.roundRect(6, 6, 328, 64, 32);
-          ctx.fill();
-          ctx.strokeStyle = borderColor || '#64748b';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-
-          ctx.fillStyle = textColor || '#e2e8f0';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = '700 28px ' + FONT_STACK;
-          ctx.fillText(text, 170, 39);
-
-          var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
-          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-          sp.scale.set(9.8, 2.2, 1);
-          return sp;
+          setTexColorSpace(tex);
+          tex.anisotropy = MAX_ANISO;
+          return tex;
         }
 
         function createTennisCourtTexture() {
@@ -1468,81 +1442,503 @@
           canvas.width = 512;
           canvas.height = 512;
           var ctx = canvas.getContext('2d');
-
-          ctx.fillStyle = '#7c2d12';
+          ctx.fillStyle = '#991b1b';
           ctx.fillRect(0, 0, 512, 512);
           ctx.fillStyle = '#15803d';
           ctx.fillRect(36, 36, 440, 440);
 
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 5;
-          [66, 272].forEach(function (cx) {
-            ctx.fillStyle = '#0d9488';
-            ctx.fillRect(cx, 72, 174, 368);
-            ctx.strokeRect(cx, 72, 174, 368);
-            ctx.beginPath();
-            ctx.moveTo(cx, 256); ctx.lineTo(cx + 174, 256);
-            ctx.moveTo(cx + 22, 72); ctx.lineTo(cx + 22, 440);
-            ctx.moveTo(cx + 152, 72); ctx.lineTo(cx + 152, 440);
-            ctx.moveTo(cx + 22, 164); ctx.lineTo(cx + 152, 164);
-            ctx.moveTo(cx + 22, 348); ctx.lineTo(cx + 152, 348);
-            ctx.moveTo(cx + 87, 164); ctx.lineTo(cx + 87, 348);
-            ctx.stroke();
+          [72, 272].forEach(function (cx) {
+            ctx.strokeRect(cx, 66, 168, 380);
+            ctx.beginPath(); ctx.moveTo(cx, 256); ctx.lineTo(cx + 168, 256); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + 84, 150); ctx.lineTo(cx + 84, 362); ctx.stroke();
           });
 
           var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
+          setTexColorSpace(tex);
           tex.anisotropy = MAX_ANISO;
           return tex;
         }
 
-        function createParkingLotTexture() {
+        function createLandmarkPillSprite(text, bg, bd, tc) {
           var canvas = document.createElement('canvas');
-          canvas.width = 512;
-          canvas.height = 512;
+          canvas.width = 384;
+          canvas.height = 88;
           var ctx = canvas.getContext('2d');
 
-          ctx.fillStyle = '#334155';
-          ctx.fillRect(0, 0, 512, 512);
-          ctx.strokeStyle = '#7f1d1d';
-          ctx.lineWidth = 24;
-          ctx.strokeRect(12, 12, 488, 488);
-
-          ctx.strokeStyle = 'rgba(241, 245, 249, 0.72)';
-          ctx.lineWidth = 4;
-          for (var row = 0; row < 4; row++) {
-            var y = 64 + row * 108;
-            ctx.beginPath();
-            ctx.moveTo(44, y + 36);
-            ctx.lineTo(468, y + 36);
-            ctx.stroke();
-            for (var x = 50; x <= 462; x += 28) {
-              ctx.beginPath();
-              ctx.moveTo(x, y);
-              ctx.lineTo(x, y + 72);
-              ctx.stroke();
-            }
-          }
-
-          ctx.fillStyle = 'rgba(37, 99, 235, 0.92)';
+          ctx.fillStyle = bg;
           ctx.beginPath();
-          ctx.arc(256, 256, 36, 0, Math.PI * 2);
+          ctx.roundRect(6, 8, 372, 72, 36);
           ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '800 42px ' + FONT_STACK;
+          ctx.strokeStyle = bd;
+          ctx.lineWidth = 5;
+          ctx.stroke();
+
+          ctx.fillStyle = tc;
+          ctx.font = '800 34px ' + FONT_STACK;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('P', 256, 258);
+          ctx.fillText(text, 192, 46);
 
           var tex = new THREE.CanvasTexture(canvas);
-          setTextureSRGB(tex);
+          setTexColorSpace(tex);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(11.5, 2.65, 1);
+          sp.renderOrder = 22;
+          return sp;
+        }
+
+        function createRulerSprite(label, hl) {
+          var canvas = document.createElement('canvas');
+          canvas.width = 420;
+          canvas.height = 84;
+          var ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = hl ? 'rgba(13, 148, 136, 0.94)' : 'rgba(15, 23, 42, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(6, 8, 408, 68, 18);
+          ctx.fill();
+          ctx.strokeStyle = hl ? '#5eead4' : '#64748b';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 30px ' + FONT_STACK;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, 210, 44);
+
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(13, 2.6, 1);
+          sp.renderOrder = 26;
+          return sp;
+        }
+
+        function createElvBadgeSprite(text) {
+          var canvas = document.createElement('canvas');
+          canvas.width = 360;
+          canvas.height = 88;
+          var ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = 'rgba(8, 47, 73, 0.95)';
+          ctx.beginPath();
+          ctx.roundRect(6, 8, 348, 72, 22);
+          ctx.fill();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#e0f2fe';
+          ctx.font = '800 32px ' + FONT_STACK;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, 180, 46);
+
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(9.2, 2.3, 1);
+          sp.renderOrder = 35;
+          return sp;
+        }
+
+        function createPinSprite(label, bg, bd) {
+          var canvas = document.createElement('canvas');
+          canvas.width = 220;
+          canvas.height = 110;
+          var ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.roundRect(10, 8, 200, 74, 37);
+          ctx.fill();
+          ctx.strokeStyle = bd;
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(92, 82);
+          ctx.lineTo(128, 82);
+          ctx.lineTo(110, 106);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 38px ' + FONT_STACK;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, 110, 47);
+
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+          sp.scale.set(6.8, 3.4, 1);
+          sp.renderOrder = 40;
+          return sp;
+        }
+
+        // =====================================================================
+        // 7. 3D OFFICIAL BOHUN CHARACTERS: '행복이' & '태극이' (공식 원형 맞춤)
+        // =====================================================================
+        function createHaengbokHeadTexture() {
+          var cw = 1024, ch = 512;
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+
+          // 1) Base bright lime-green hood (#8fc927)
+          ctx.fillStyle = '#8fc927';
+          ctx.fillRect(0, 0, cw, ch);
+
+          // 2) Overlapping curved green / lime / yellow-green ribbons across the hood
+          // Deep green upper crown cap
+          ctx.fillStyle = '#2b9628';
+          ctx.fillRect(0, 0, cw, 118);
+
+          // Diagonal sweeping translucent-style overlapping green bands (front & wrap-around)
+          ctx.save();
+          // Left-to-right sweeping dark-medium green band
+          ctx.fillStyle = 'rgba(38, 148, 40, 0.78)';
+          ctx.beginPath();
+          ctx.moveTo(0, 210);
+          ctx.bezierCurveTo(260, 140, 440, 72, 620, 150);
+          ctx.bezierCurveTo(780, 220, 920, 195, cw, 180);
+          ctx.lineTo(cw, 265);
+          ctx.bezierCurveTo(860, 285, 720, 265, 580, 210);
+          ctx.bezierCurveTo(420, 145, 240, 215, 0, 285);
+          ctx.closePath();
+          ctx.fill();
+
+          // Right-to-left sweeping medium-lime band
+          ctx.fillStyle = 'rgba(130, 198, 36, 0.85)';
+          ctx.beginPath();
+          ctx.moveTo(0, 130);
+          ctx.bezierCurveTo(220, 180, 410, 130, 560, 95);
+          ctx.bezierCurveTo(710, 62, 860, 135, cw, 165);
+          ctx.lineTo(cw, 245);
+          ctx.bezierCurveTo(820, 210, 680, 160, 540, 195);
+          ctx.bezierCurveTo(380, 238, 200, 225, 0, 205);
+          ctx.closePath();
+          ctx.fill();
+
+          // Signature dark green temple arcs on left & right sides of forehead
+          ctx.fillStyle = '#259226';
+          ctx.beginPath();
+          ctx.ellipse(355, 178, 110, 48, -0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(669, 178, 110, 48, 0.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Signature warm yellow-green overlapping diamond right above the forehead dip
+          ctx.fillStyle = '#c8d91b';
+          ctx.beginPath();
+          ctx.moveTo(512, 112);
+          ctx.quadraticCurveTo(568, 146, 592, 178);
+          ctx.quadraticCurveTo(552, 212, 512, 224);
+          ctx.quadraticCurveTo(472, 212, 432, 178);
+          ctx.quadraticCurveTo(456, 146, 512, 112);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bright lime cheek accents flanking the diamond
+          ctx.fillStyle = '#85c626';
+          ctx.beginPath();
+          ctx.moveTo(512, 112);
+          ctx.quadraticCurveTo(455, 146, 432, 178);
+          ctx.quadraticCurveTo(395, 152, 422, 118);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(512, 112);
+          ctx.quadraticCurveTo(569, 146, 592, 178);
+          ctx.quadraticCurveTo(629, 152, 602, 118);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // 3) Heart-shaped / widow's-peak cream-ivory face opening
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(512, 232); // Center forehead dip
+          ctx.bezierCurveTo(474, 194, 386, 198, 378, 276);
+          ctx.bezierCurveTo(372, 344, 424, 408, 512, 408);
+          ctx.bezierCurveTo(600, 408, 652, 344, 646, 276);
+          ctx.bezierCurveTo(638, 198, 550, 194, 512, 232);
+          ctx.closePath();
+          ctx.fillStyle = '#fff6eb';
+          ctx.fill();
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = '#374151';
+          ctx.stroke();
+
+          // 4) Facial features (matching official image_2702ba.png)
+          // Large soft peach-pink round cheeks
+          ctx.fillStyle = '#ffbcb0';
+          ctx.beginPath();
+          ctx.ellipse(422, 326, 30, 26, 0, 0, Math.PI * 2);
+          ctx.ellipse(602, 326, 30, 26, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tiny curved dark eyebrows
+          ctx.strokeStyle = '#374151';
+          ctx.lineWidth = 5.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(470, 264, 10, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(554, 264, 10, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+
+          // Close-set glossy dark round eyes with white highlight
+          [470, 554].forEach(function (ex) {
+            ctx.fillStyle = '#27303a';
+            ctx.beginPath();
+            ctx.arc(ex, 290, 13.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex + 4.5, 285, 4.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Gentle wide curved smile
+          ctx.strokeStyle = '#4b5563';
+          ctx.lineWidth = 6.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(512, 294, 46, 0.24 * Math.PI, 0.76 * Math.PI);
+          ctx.stroke();
+          ctx.restore();
+
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
           tex.anisotropy = MAX_ANISO;
           return tex;
         }
 
-        // =====================================================================
-        // 7. 3D WALKING HUMAN AVATAR
-        // =====================================================================
+        function createHaengbokBodyTexture() {
+          var canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 256;
+          var ctx = canvas.getContext('2d');
+
+          // Main green jumpsuit (#73bf26)
+          ctx.fillStyle = '#73bf26';
+          ctx.fillRect(0, 0, 512, 256);
+
+          // Lighter lime curved belly patch on the front center (u = 0.5 -> x = 256)
+          ctx.fillStyle = '#a8d92d';
+          ctx.beginPath();
+          ctx.moveTo(256, 102);
+          ctx.bezierCurveTo(212, 72, 162, 105, 166, 166);
+          ctx.bezierCurveTo(170, 224, 212, 248, 256, 248);
+          ctx.bezierCurveTo(300, 248, 342, 224, 346, 166);
+          ctx.bezierCurveTo(350, 105, 300, 72, 256, 102);
+          ctx.closePath();
+          ctx.fill();
+
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
+          tex.anisotropy = MAX_ANISO;
+          return tex;
+        }
+
+        function createTaegeukBodyTexture() {
+          var cw = 1024, ch = 512;
+          var canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+
+          // Pure white mochi body
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+
+          // Soft coral-pink oval cheeks
+          ctx.fillStyle = '#ffc0b4';
+          ctx.beginPath();
+          ctx.ellipse(422, 300, 32, 24, 0, 0, Math.PI * 2);
+          ctx.ellipse(602, 300, 32, 24, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glossy close-set eyes with sparkle dots
+          [476, 548].forEach(function (ex) {
+            ctx.fillStyle = '#27303a';
+            ctx.beginPath();
+            ctx.ellipse(ex, 266, 13, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex + 4.5, 260, 5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Cute open smiling "D" mouth
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#374151';
+          ctx.lineWidth = 7;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(494, 286);
+          ctx.lineTo(530, 286);
+          ctx.bezierCurveTo(530, 324, 494, 324, 494, 286);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
+          tex.anisotropy = MAX_ANISO;
+          return tex;
+        }
+
+        function createAvatarStatusBadgeTexture(avatarMode, statusText) {
+          var canvas = document.createElement('canvas');
+          canvas.width = 368;
+          canvas.height = 112;
+          var ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+          ctx.beginPath();
+          ctx.roundRect(6, 6, 356, 100, 50);
+          ctx.fill();
+
+          ctx.strokeStyle = avatarMode === 'taegeuk' ? '#0099e5' : '#73bf26';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          if (avatarMode === 'taegeuk') {
+            // Mini Taegeuk-i icon (white mochi + blue/red wave crest + D-smile)
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.ellipse(58, 62, 30, 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Red & Blue Taegeuk top swirl
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(52, 33, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0099e5';
+            ctx.beginPath();
+            ctx.ellipse(62, 34, 15, 9, -0.18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Eyes, cheeks, open D mouth
+            ctx.fillStyle = '#ffbcb0';
+            ctx.beginPath();
+            ctx.ellipse(39, 66, 7, 5, 0, 0, Math.PI * 2);
+            ctx.ellipse(77, 66, 7, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#27303a';
+            ctx.beginPath();
+            ctx.arc(49, 58, 3.8, 0, Math.PI * 2);
+            ctx.arc(67, 58, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(54, 65);
+            ctx.lineTo(62, 65);
+            ctx.arc(58, 65, 4, 0, Math.PI);
+            ctx.closePath();
+            ctx.stroke();
+          } else {
+            // Mini Haengbok-i icon (green-lime hood + pink heart on top + heart face cutout)
+            // Green hood silhouette
+            ctx.fillStyle = '#82c426';
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(58, 28);
+            ctx.bezierCurveTo(78, 34, 92, 46, 88, 68);
+            ctx.bezierCurveTo(85, 86, 72, 94, 58, 94);
+            ctx.bezierCurveTo(44, 94, 31, 86, 28, 68);
+            ctx.bezierCurveTo(24, 46, 38, 34, 58, 28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Yellow-green forehead diamond
+            ctx.fillStyle = '#c8d91b';
+            ctx.beginPath();
+            ctx.moveTo(58, 36);
+            ctx.lineTo(71, 46);
+            ctx.lineTo(58, 56);
+            ctx.lineTo(45, 46);
+            ctx.closePath();
+            ctx.fill();
+
+            // Pink heart perched on top
+            ctx.fillStyle = '#ff8888';
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(58, 26);
+            ctx.bezierCurveTo(58, 22, 48, 17, 48, 13);
+            ctx.bezierCurveTo(48, 9, 55, 8, 58, 13);
+            ctx.bezierCurveTo(61, 8, 68, 9, 68, 13);
+            ctx.bezierCurveTo(68, 17, 58, 22, 58, 26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Cream face cutout
+            ctx.fillStyle = '#fff6eb';
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(58, 57);
+            ctx.bezierCurveTo(48, 48, 35, 52, 35, 67);
+            ctx.bezierCurveTo(35, 82, 46, 89, 58, 89);
+            ctx.bezierCurveTo(70, 89, 81, 82, 81, 67);
+            ctx.bezierCurveTo(81, 52, 68, 48, 58, 57);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Cheeks, eyes, smile
+            ctx.fillStyle = '#ffbcb0';
+            ctx.beginPath();
+            ctx.arc(43, 75, 5.5, 0, Math.PI * 2);
+            ctx.arc(73, 75, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#27303a';
+            ctx.beginPath();
+            ctx.arc(51, 68, 3.2, 0, Math.PI * 2);
+            ctx.arc(65, 68, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#4b5563';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(58, 70, 8, 0.2 * Math.PI, 0.8 * Math.PI);
+            ctx.stroke();
+          }
+
+          // Status text on the right
+          ctx.fillStyle = '#fde047';
+          ctx.font = '800 30px ' + FONT_STACK;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(statusText, 108, 58);
+
+          var tex = new THREE.CanvasTexture(canvas);
+          setTexColorSpace(tex);
+          return tex;
+        }
+
         function createWalker() {
           var root = new THREE.Group();
           root.visible = false;
@@ -1550,269 +1946,654 @@
           var bodyGroup = new THREE.Group();
           root.add(bodyGroup);
 
-          var skinMat  = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
-          var shirtMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.5 });
-          var pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+          var outlineMat = new THREE.MeshBasicMaterial({ color: 0x334155, side: THREE.BackSide });
 
-          var head = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), skinMat);
-          head.position.y = 3.05;
-          bodyGroup.add(head);
+          function addToonOutline(parent, geo, scaleMult) {
+            var m = new THREE.Mesh(geo, outlineMat);
+            m.scale.setScalar(scaleMult || 1.055);
+            parent.add(m);
+            return m;
+          }
 
-          var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.48, 1.35, 12), shirtMat);
-          torso.position.y = 1.95;
-          bodyGroup.add(torso);
+          // ===================================================================
+          // 1. 주 캐릭터 '행복이' (공식 초록 교차 후드 + 핑크 하트 + 하얀 장갑)
+          // ===================================================================
+          var haengbokGroup = new THREE.Group();
+          bodyGroup.add(haengbokGroup);
 
-          var armGeo = new THREE.CylinderGeometry(0.18, 0.16, 1.1, 8);
-          armGeo.translate(0, -0.5, 0);
-          var armL = new THREE.Mesh(armGeo, shirtMat);
-          armL.position.set(-0.72, 2.45, 0);
-          var armR = new THREE.Mesh(armGeo, shirtMat);
-          armR.position.set(0.72, 2.45, 0);
-          bodyGroup.add(armL);
-          bodyGroup.add(armR);
+          // Sculpted Hood-Head Geometry (wide chubby cheeks + signature rounded peak on top)
+          // Note: hbHead is rotated -PI/2 around Y so local +X faces world +Z (front) and local Z is world width!
+          var hbHeadGeo = new THREE.SphereGeometry(1.08, 36, 28);
+          var hPos = hbHeadGeo.attributes.position;
+          for (var hi = 0; hi < hPos.count; hi++) {
+            var vx = hPos.getX(hi); // Front-back depth after -PI/2 rotation
+            var vy = hPos.getY(hi);
+            var vz = hPos.getZ(hi); // Left-right width after -PI/2 rotation
+            var ny = vy / 1.08;
+            var nx = vx / 1.08;
+            var nz = vz / 1.08;
 
-          var legGeo = new THREE.CylinderGeometry(0.22, 0.18, 1.25, 8);
-          legGeo.translate(0, -0.6, 0);
-          var legL = new THREE.Mesh(legGeo, pantsMat);
-          legL.position.set(-0.28, 1.25, 0);
-          var legR = new THREE.Mesh(legGeo, pantsMat);
-          legR.position.set(0.28, 1.25, 0);
-          bodyGroup.add(legL);
-          bodyGroup.add(legR);
+            var sideWidth = 1.20 - 0.14 * Math.max(0, -ny);
+            var frontDepth = 0.94;
+            if (ny > 0.30) {
+              var peakT = (ny - 0.30) / 0.70;
+              var radialXZ = Math.sqrt(nx * nx + nz * nz);
+              vy += Math.exp(-radialXZ * radialXZ * 2.6) * 0.48 * peakT;
+              sideWidth *= (1.0 - 0.18 * peakT * peakT);
+            }
+            hPos.setXYZ(hi, vx * frontDepth, vy * 1.02, vz * sideWidth);
+          }
+          hbHeadGeo.computeVertexNormals();
 
-          var c = document.createElement('canvas');
-          c.width = 160; c.height = 160;
-          var ctx = c.getContext('2d');
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.96)';
-          ctx.beginPath(); ctx.arc(80, 80, 68, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 10; ctx.stroke();
-          ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.font = '800 76px ' + FONT_STACK;
-          ctx.fillText('🚶', 80, 86);
-          var badgeTex = new THREE.CanvasTexture(c);
-          setTextureSRGB(badgeTex);
-          var badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, transparent: true, depthTest: false }));
-          badge.scale.set(3.2, 3.2, 1);
-          badge.position.y = 5.4;
+          var hbHeadTex = createHaengbokHeadTexture();
+          var hbHeadMat = new THREE.MeshStandardMaterial({
+            map: hbHeadTex, emissive: new THREE.Color(0xffffff), emissiveMap: hbHeadTex,
+            emissiveIntensity: 0.18, roughness: 0.62, metalness: 0.02
+          });
+          var hbHead = new THREE.Mesh(hbHeadGeo, hbHeadMat);
+          hbHead.position.set(0, 2.76, 0);
+          hbHead.rotation.y = -Math.PI / 2;
+          addToonOutline(hbHead, hbHeadGeo, 1.045);
+          haengbokGroup.add(hbHead);
+
+          // Coral-Pink 3D Heart perched on top of 행복이's hood peak
+          var heartGroup = new THREE.Group();
+          heartGroup.position.set(0, 4.38, 0.04);
+          var heartShape = new THREE.Shape();
+          heartShape.moveTo(0, 0);
+          heartShape.bezierCurveTo(0, 0.14, -0.44, 0.46, -0.44, 0.72);
+          heartShape.bezierCurveTo(-0.44, 0.98, -0.11, 1.02, 0, 0.80);
+          heartShape.bezierCurveTo(0.11, 1.02, 0.44, 0.98, 0.44, 0.72);
+          heartShape.bezierCurveTo(0.44, 0.46, 0, 0.14, 0, 0);
+          var heartGeo = new THREE.ExtrudeGeometry(heartShape, {
+            depth: 0.24, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.07, bevelThickness: 0.07
+          });
+          heartGeo.translate(0, 0, -0.12);
+          var heartMat = new THREE.MeshStandardMaterial({
+            color: 0xff8888, emissive: 0xf43f5e, emissiveIntensity: 0.22, roughness: 0.42
+          });
+          var heartMesh = new THREE.Mesh(heartGeo, heartMat);
+          addToonOutline(heartMesh, heartGeo, 1.09);
+          heartGroup.add(heartMesh);
+          haengbokGroup.add(heartGroup);
+
+          // Plump Green Jumpsuit Torso with lighter lime curved belly patch
+          var hbBodyTex = createHaengbokBodyTexture();
+          var torsoGeo = new THREE.SphereGeometry(0.62, 24, 20);
+          torsoGeo.scale(0.84, 1.18, 0.98); // After -PI/2 rot: local X=depth(0.84), local Z=width(0.98)
+          var torsoMat = new THREE.MeshStandardMaterial({
+            map: hbBodyTex, emissive: new THREE.Color(0xffffff), emissiveMap: hbBodyTex,
+            emissiveIntensity: 0.16, roughness: 0.62
+          });
+          var torso = new THREE.Mesh(torsoGeo, torsoMat);
+          torso.position.set(0, 1.18, 0);
+          torso.rotation.y = -Math.PI / 2;
+          addToonOutline(torso, torsoGeo, 1.06);
+          haengbokGroup.add(torso);
+
+          // Green Arms + Crisp White Mitten Gloves
+          var darkGreenMat = new THREE.MeshStandardMaterial({
+            color: 0x2d9a2b, emissive: 0x15803d, emissiveIntensity: 0.16, roughness: 0.58
+          });
+          var gloveMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff, emissive: 0xf8fafc, emissiveIntensity: 0.18, roughness: 0.5
+          });
+
+          function makeHaengbokArm(sideSign) {
+            var armPivot = new THREE.Group();
+            armPivot.position.set(sideSign * 0.64, 1.66, 0);
+
+            var sleeveGeo = new THREE.CylinderGeometry(0.15, 0.17, 0.66, 14);
+            sleeveGeo.translate(0, -0.33, 0);
+            var sleeve = new THREE.Mesh(sleeveGeo, darkGreenMat);
+            addToonOutline(sleeve, sleeveGeo, 1.10);
+            armPivot.add(sleeve);
+
+            var cuff = new THREE.Mesh(
+              new THREE.TorusGeometry(0.165, 0.032, 8, 16),
+              new THREE.MeshBasicMaterial({ color: 0x334155 })
+            );
+            cuff.rotation.x = Math.PI / 2;
+            cuff.position.set(0, -0.64, 0);
+            armPivot.add(cuff);
+
+            // White plump mitten glove + tiny thumb
+            var mittenGeo = new THREE.SphereGeometry(0.21, 16, 14);
+            mittenGeo.scale(0.95, 1.15, 0.90);
+            var mitten = new THREE.Mesh(mittenGeo, gloveMat);
+            mitten.position.set(0, -0.82, 0.02);
+            addToonOutline(mitten, mittenGeo, 1.10);
+            armPivot.add(mitten);
+
+            var thumbGeo = new THREE.SphereGeometry(0.09, 10, 10);
+            var thumb = new THREE.Mesh(thumbGeo, gloveMat);
+            thumb.position.set(-sideSign * 0.16, -0.78, 0.06);
+            addToonOutline(thumb, thumbGeo, 1.15);
+            armPivot.add(thumb);
+
+            armPivot.rotation.z = sideSign * 0.18;
+            return armPivot;
+          }
+
+          var armL = makeHaengbokArm(-1);
+          var armR = makeHaengbokArm(1);
+          haengbokGroup.add(armL);
+          haengbokGroup.add(armR);
+
+          // Short Green Legs with Rounded Feet
+          function makeHaengbokLeg(sideSign) {
+            var legPivot = new THREE.Group();
+            legPivot.position.set(sideSign * 0.24, 0.62, 0);
+
+            var legGeo = new THREE.CylinderGeometry(0.17, 0.16, 0.56, 14);
+            legGeo.translate(0, -0.28, 0);
+            var legMesh = new THREE.Mesh(legGeo, darkGreenMat);
+            addToonOutline(legMesh, legGeo, 1.10);
+            legPivot.add(legMesh);
+
+            var footGeo = new THREE.SphereGeometry(0.18, 14, 12);
+            footGeo.scale(1.05, 0.65, 1.25);
+            var foot = new THREE.Mesh(footGeo, darkGreenMat);
+            foot.position.set(0, -0.54, 0.05);
+            addToonOutline(foot, footGeo, 1.12);
+            legPivot.add(foot);
+            return legPivot;
+          }
+
+          var legL = makeHaengbokLeg(-1);
+          var legR = makeHaengbokLeg(1);
+          haengbokGroup.add(legL);
+          haengbokGroup.add(legR);
+
+          // ===================================================================
+          // 2. 부 캐릭터 '태극이' (하얀 찹쌀떡 몸체 + 파랑·빨강 태극 물결 머리)
+          // ===================================================================
+          var taegeukGroup = new THREE.Group();
+          taegeukGroup.position.set(-1.82, 0.72, 0.18); // Standing on the left beside 행복이
+          bodyGroup.add(taegeukGroup);
+
+          var tgBodyGeo = new THREE.SphereGeometry(0.64, 28, 22);
+          tgBodyGeo.scale(0.95, 0.92, 1.12); // After -PI/2 rot: wider horizontally, cute mochi proportions
+          var tgBodyTex = createTaegeukBodyTexture();
+          var tgBodyMat = new THREE.MeshStandardMaterial({
+            map: tgBodyTex, emissive: new THREE.Color(0xffffff), emissiveMap: tgBodyTex,
+            emissiveIntensity: 0.22, roughness: 0.52
+          });
+          var tgBody = new THREE.Mesh(tgBodyGeo, tgBodyMat);
+          tgBody.rotation.y = -Math.PI / 2;
+          addToonOutline(tgBody, tgBodyGeo, 1.065);
+          taegeukGroup.add(tgBody);
+
+          // Signature Blue & Red Taegeuk Wave Crest on top of head
+          var crestGroup = new THREE.Group();
+          crestGroup.position.set(0, 0.56, 0.08);
+          taegeukGroup.add(crestGroup);
+
+          // Plump sky-blue sweeping wave (#0099e5)
+          var blueMat = new THREE.MeshStandardMaterial({
+            color: 0x0099e5, emissive: 0x0284c7, emissiveIntensity: 0.22, roughness: 0.35
+          });
+          var redMat = new THREE.MeshStandardMaterial({
+            color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.25, roughness: 0.35
+          });
+
+          var blueCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.30, 0.22, 0.02),
+            new THREE.Vector3(-0.18, 0.08, 0.04),
+            new THREE.Vector3(0.06, 0.09, 0.05),
+            new THREE.Vector3(0.24, 0.16, 0.02),
+            new THREE.Vector3(0.14, 0.26, -0.02)
+          ]);
+          var blueWaveGeo = new THREE.TubeGeometry(blueCurve, 24, 0.115, 12, false);
+          var blueWave = new THREE.Mesh(blueWaveGeo, blueMat);
+          addToonOutline(blueWave, blueWaveGeo, 1.15);
+          crestGroup.add(blueWave);
+
+          var blueBulbGeo = new THREE.SphereGeometry(0.165, 16, 14);
+          blueBulbGeo.scale(1.15, 0.92, 0.92);
+          var blueBulb = new THREE.Mesh(blueBulbGeo, blueMat);
+          blueBulb.position.set(0.14, 0.17, 0.02);
+          addToonOutline(blueBulb, blueBulbGeo, 1.14);
+          crestGroup.add(blueBulb);
+
+          // Crimson-red crescent tucked in the upper-left curve
+          var redCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.24, 0.25, 0.04),
+            new THREE.Vector3(-0.10, 0.18, 0.06),
+            new THREE.Vector3(0.04, 0.22, 0.04)
+          ]);
+          var redCresGeo = new THREE.TubeGeometry(redCurve, 16, 0.075, 10, false);
+          var redCres = new THREE.Mesh(redCresGeo, redMat);
+          addToonOutline(redCres, redCresGeo, 1.18);
+          crestGroup.add(redCres);
+
+          // Tiny Charcoal Stubby Arms & Legs for 태극이
+          var charcoalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+          var tgLimbGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.24, 10);
+          tgLimbGeo.translate(0, -0.10, 0);
+
+          var tgArmL = new THREE.Mesh(tgLimbGeo, charcoalMat);
+          tgArmL.position.set(-0.68, 0.0, 0);
+          tgArmL.rotation.z = -1.25;
+          var tgArmR = new THREE.Mesh(tgLimbGeo, charcoalMat);
+          tgArmR.position.set(0.68, 0.0, 0);
+          tgArmR.rotation.z = 1.25;
+          taegeukGroup.add(tgArmL);
+          taegeukGroup.add(tgArmR);
+
+          var tgLegL = new THREE.Mesh(tgLimbGeo, charcoalMat);
+          tgLegL.position.set(-0.22, -0.52, 0);
+          var tgLegR = new THREE.Mesh(tgLimbGeo, charcoalMat);
+          tgLegR.position.set(0.22, -0.52, 0);
+          taegeukGroup.add(tgLegL);
+          taegeukGroup.add(tgLegR);
+
+          // ===================================================================
+          // 3. Overhead Custom Status Badge Sprite & Elevator Halo
+          // ===================================================================
+          var badgeTexCache = {};
+          function getBadgeTex(mode, status) {
+            var key = mode + '|' + status;
+            if (!badgeTexCache[key]) {
+              badgeTexCache[key] = createAvatarStatusBadgeTexture(mode, status);
+            }
+            return badgeTexCache[key];
+          }
+
+          var badgeMat = new THREE.SpriteMaterial({ map: getBadgeTex('both', '보행 중'), transparent: true, depthTest: false });
+          var badge = new THREE.Sprite(badgeMat);
+          badge.position.set(0, 6.2, 0);
+          badge.scale.set(7.0, 2.15, 1);
           badge.renderOrder = 45;
           root.add(badge);
 
           var elvHalo = new THREE.Mesh(
-            new THREE.RingGeometry(1.3, 1.75, 28),
-            new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+            new THREE.RingGeometry(1.45, 2.0, 28),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
           );
-          elvHalo.rotation.x = -Math.PI / 2;
-          elvHalo.position.y = 0.2;
+          elvHalo.rotation.x = Math.PI / 2;
+          elvHalo.position.set(0, 0.25, 0);
           elvHalo.visible = false;
           root.add(elvHalo);
 
           scene.add(root);
-          return { root: root, bodyGroup: bodyGroup, armL: armL, armR: armR, legL: legL, legR: legR, elvHalo: elvHalo };
+
+          var currentBadgeKey = 'both|보행 중';
+          return {
+            root: root,
+            bodyGroup: bodyGroup,
+            haengbokGroup: haengbokGroup,
+            taegeukGroup: taegeukGroup,
+            heartGroup: heartGroup,
+            legL: legL, legR: legR, armL: armL, armR: armR,
+            tgLegL: tgLegL, tgLegR: tgLegR, tgArmL: tgArmL, tgArmR: tgArmR,
+            badge: badge,
+            elvHalo: elvHalo,
+            setMode: function (mode) {
+              haengbokGroup.visible = (mode === 'both' || mode === 'haengbok');
+              taegeukGroup.visible  = (mode === 'both' || mode === 'taegeuk');
+              if (mode === 'taegeuk') {
+                taegeukGroup.position.set(0, 1.35, 0);
+                taegeukGroup.scale.set(1.85, 1.85, 1.85);
+                badge.position.set(0, 4.4, 0);
+              } else {
+                taegeukGroup.position.set(-1.82, 0.72, 0.18);
+                taegeukGroup.scale.set(1, 1, 1);
+                badge.position.set(0, 6.2, 0);
+              }
+            },
+            setStatusBadge: function (mode, status) {
+              var key = mode + '|' + status;
+              if (key === currentBadgeKey) return;
+              currentBadgeKey = key;
+              badgeMat.map = getBadgeTex(mode, status);
+              badgeMat.needsUpdate = true;
+            }
+          };
         }
 
         var walker = createWalker();
-        var PARKING_TOP_TEX = createParkingLotTexture();
 
         // =====================================================================
-        // 8. MULTI-LEVEL REALISTIC TERRAIN, ROADS, EXTERIOR ELEVATORS & RULER
+        // 8. SMOOTH CONTINUOUS HILLSIDE TERRAIN & SLOPED ROAD NETWORK
         // =====================================================================
         var rulerGroup = new THREE.Group();
         rulerGroup.visible = false; // DEFAULT = OFF
 
-        function addRoadSegment(parent, pA, pB, width, mat, yOffset) {
-          var len = pA.distanceTo(pB);
-          if (len < 0.1) return;
-          var mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 0.28, len + 0.5), mat);
-          mesh.position.set((pA.x + pB.x) / 2, (pA.y + pB.y) / 2 + (yOffset || 0), (pA.z + pB.z) / 2);
-          mesh.lookAt(pB.x, pB.y + (yOffset || 0), pB.z);
-          mesh.receiveShadow = true;
-          parent.add(mesh);
+        function smoothstep(edge0, edge1, x) {
+          var t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+          return t * t * (3 - 2 * t);
+        }
+
+        /**
+         * Continuous walkable hillside elevation function (NO stair-step cliff)
+         */
+        function getTerrainY(x, z) {
+          var backH = 2 * FLOOR_H;        // EL +2 (6.0)
+          var upperLotY = 3.3 * FLOOR_H;  // EL +3.3 (9.9)
+          var highwayY = -1.7 * FLOOR_H;  // EL -1.7 (-5.1)
+
+          var y = 0;
+          if (z > 29) {
+            y = highwayY * smoothstep(29, 43, z);
+          } else if (z > 13) {
+            y = 0.0;
+          } else if (z > -10) {
+            // Smooth walkable gentle slope rising from GL 0 (z=+13) to EL +2 (z=-10)
+            y = backH * smoothstep(13, -10, z);
+          } else if (z > -30) {
+            y = backH;
+          } else if (z > -44) {
+            y = backH + (upperLotY - backH) * smoothstep(-30, -38, z);
+          } else {
+            y = upperLotY + Math.min(22, (-44 - z) * 0.45);
+          }
+
+          // Keep eastern courtyard around 장례식장 (x > 50, z > -2) gently graded near GL 0
+          if (x > 48 && z > -4 && z < 16) {
+            var funeralMask = smoothstep(48, 54, x) * smoothstep(-4, 1, z) * (1 - smoothstep(11, 16, z));
+            y = y * (1 - funeralMask) + 0.0 * funeralMask;
+          }
+
+          // Grade west side smoothly for 양지로, 양지로8번길 & Yoyang west access road
+          if (x < -46 && z > -42 && z < 45) {
+            var westMask = smoothstep(-46, -54, x);
+            var roadGradY = -3.8 + 9.8 * smoothstep(38, -32, z);
+            y = y * (1 - westMask) + roadGradY * westMask;
+          }
+
+          return y;
+        }
+
+        function createSlopedRoad(waypoints3D, width, colorHex, opts) {
+          opts = opts || {};
+          var group = new THREE.Group();
+          var pts3 = waypoints3D.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
+          var curve = new THREE.CatmullRomCurve3(pts3, false, 'catmullrom', 0.2);
+          var segs = opts.segments || Math.max(24, pts3.length * 10);
+          var samples = curve.getPoints(segs);
+          var halfW = width / 2;
+          var yLift = opts.yLift !== undefined ? opts.yLift : 0.16;
+
+          var positions = new Float32Array(samples.length * 2 * 3);
+          var indices = [];
+          var up = new THREE.Vector3(0, 1, 0);
+
+          for (var i = 0; i < samples.length; i++) {
+            var p = samples[i];
+            var tangent = curve.getTangent(i / segs).normalize();
+            var side = new THREE.Vector3().crossVectors(tangent, up).normalize();
+            if (side.lengthSq() < 0.001) side.set(1, 0, 0);
+
+            var lPt = p.clone().addScaledVector(side, -halfW);
+            var rPt = p.clone().addScaledVector(side,  halfW);
+            var base = i * 6;
+            positions[base]     = lPt.x;
+            positions[base + 1] = lPt.y + yLift;
+            positions[base + 2] = lPt.z;
+            positions[base + 3] = rPt.x;
+            positions[base + 4] = rPt.y + yLift;
+            positions[base + 5] = rPt.z;
+
+            if (i < samples.length - 1) {
+              var a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+              indices.push(a, b, d, a, d, c);
+            }
+          }
+
+          var geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geo.setIndex(indices);
+          geo.computeVertexNormals();
+
+          var mat = new THREE.MeshStandardMaterial({
+            color: colorHex, roughness: 0.9, metalness: 0.02, side: THREE.DoubleSide
+          });
+          var roadMesh = new THREE.Mesh(geo, mat);
+          roadMesh.receiveShadow = true;
+          group.add(roadMesh);
+
+          if (opts.centerLine) {
+            var clPts = samples.map(function (p) { return new THREE.Vector3(p.x, p.y + yLift + 0.06, p.z); });
+            var clGeo = new THREE.BufferGeometry().setFromPoints(clPts);
+            var clMat = new THREE.LineDashedMaterial({
+              color: opts.centerLineColor || 0xf8fafc, dashSize: 1.4, gapSize: 1.2, transparent: true, opacity: 0.85
+            });
+            var clLine = new THREE.Line(clGeo, clMat);
+            clLine.computeLineDistances();
+            group.add(clLine);
+          }
+
+          if (opts.guardBlocks) {
+            var guardSide = opts.guardSide || 1;
+            var blockGeo = new THREE.BoxGeometry(1.1, 0.55, 0.42);
+            var yellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
+            var darkMat   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+            for (var g = 2; g < samples.length - 2; g += 3) {
+              var gp = samples[g];
+              var gt = curve.getTangent(g / segs).normalize();
+              var gs = new THREE.Vector3().crossVectors(gt, up).normalize();
+              var bPos = gp.clone().addScaledVector(gs, guardSide * (halfW + 0.25));
+              var blk = new THREE.Mesh(blockGeo, (g % 6 === 2) ? yellowMat : darkMat);
+              blk.position.set(bPos.x, bPos.y + yLift + 0.25, bPos.z);
+              blk.rotation.y = -Math.atan2(gt.z, gt.x);
+              group.add(blk);
+            }
+          }
+
+          return group;
         }
 
         function buildTerrainAndRuler() {
           var terrain = new THREE.Group();
-          var backH = 2 * FLOOR_H;        // EL +2 (y = +6.2)
-          var upperLotY = 3.4 * FLOOR_H;  // EL +3.4 (y = +10.54)
-          var highwayY = -5.4;            // Baekyang-daero lowest level
+          var backH = 2 * FLOOR_H;
+          var upperLotY = 3.3 * FLOOR_H;
+          var highwayY = -1.7 * FLOOR_H;
 
-          var roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
-          var redRoadMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.88 });
-          var glassElvMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x1e40af, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.35, transparent: true, opacity: 0.88 });
+          // 1) Continuous Subdivided 3D Hillside Terrain Mesh (PlaneGeometry 230x175, 130x100)
+          var tGeo = new THREE.PlaneGeometry(230, 175, 130, 100);
+          tGeo.rotateX(-Math.PI / 2);
+          var posAttr = tGeo.attributes.position;
+          var colors = new Float32Array(posAttr.count * 3);
+          var cCampus = new THREE.Color(0x1e293b);
+          var cGrass  = new THREE.Color(0x164e36);
+          var cMtn    = new THREE.Color(0x14532d);
+          var cLow    = new THREE.Color(0x0f172a);
+          var tmpCol  = new THREE.Color();
+
+          for (var i = 0; i < posAttr.count; i++) {
+            var vx = posAttr.getX(i);
+            var vz = posAttr.getZ(i);
+            var vy = getTerrainY(vx, vz);
+            posAttr.setY(i, vy);
+
+            if (vz > 39) {
+              tmpCol.copy(cLow);
+            } else if (vz > 27) {
+              tmpCol.copy(cCampus).lerp(cGrass, smoothstep(27, 34, vz));
+            } else if (vz < -44) {
+              tmpCol.copy(cMtn);
+            } else if (vz > -10 && vz < 13 && Math.abs(vx - 20.5) > 6) {
+              tmpCol.copy(cCampus).lerp(cGrass, 0.55);
+            } else {
+              tmpCol.copy(cCampus);
+            }
+            colors[i * 3]     = tmpCol.r;
+            colors[i * 3 + 1] = tmpCol.g;
+            colors[i * 3 + 2] = tmpCol.b;
+          }
+          posAttr.needsUpdate = true;
+          tGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+          tGeo.computeVertexNormals();
+
+          var terrainMesh = new THREE.Mesh(
+            tGeo,
+            new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.02 })
+          );
+          terrainMesh.receiveShadow = true;
+          terrain.add(terrainMesh);
+
+          function sampleRoadPts(pts2D) {
+            return pts2D.map(function (p) { return [p[0], getTerrainY(p[0], p[1]), p[1]]; });
+          }
+
+          var glassElvMat = new THREE.MeshStandardMaterial({
+            color: 0x1d4ed8, emissive: 0x1e40af, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.35, transparent: true, opacity: 0.88
+          });
           var wallMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.92 });
 
-          // 1) Lowest Base Plane (Baekyang-daero level y = -5.4)
-          var lowBase = new THREE.Mesh(
-            new THREE.BoxGeometry(190, 2, 140),
-            new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.96 })
-          );
-          lowBase.position.set(4, highwayY - 1, 6);
-          terrain.add(lowBase);
-
-          // 2) Front Hospital Plaza Plateau (GL 0, y = 0)
-          var frontPlateau = new THREE.Mesh(
-            new THREE.BoxGeometry(124, 5.4, 38),
-            new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.94 })
-          );
-          frontPlateau.position.set(4, -2.7, 17);
-          frontPlateau.receiveShadow = true;
-          terrain.add(frontPlateau);
-
-          // Green Sloped Embankment rising from Baekyang-daero (y=-5.4, z=43) to Front Plaza (y=0, z=35)
-          var southSlope = new THREE.Mesh(
-            new THREE.BoxGeometry(130, 5.8, 10.5),
-            new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.95 })
-          );
-          southSlope.position.set(4, -2.8, 38.5);
-          southSlope.rotation.x = 0.52;
-          terrain.add(southSlope);
-
-          // 3) Upper North Terrace (EL +2, y = +6.2)
-          var backPlateau = new THREE.Mesh(
-            new THREE.BoxGeometry(138, backH + 5.4, 36),
-            new THREE.MeshStandardMaterial({ color: 0x162e26, roughness: 0.95 })
-          );
-          backPlateau.position.set(2, (backH - 5.4) / 2, -16);
-          backPlateau.receiveShadow = true;
-          terrain.add(backPlateau);
-
-          // Stepped Retaining Wall between GL 0 and EL +2
-          var midWall = new THREE.Mesh(new THREE.BoxGeometry(116, backH, 2.0), wallMat);
-          midWall.position.set(-4, backH / 2, 1.5);
-          terrain.add(midWall);
-
-          // 4) Uppermost NE Surface Parking Lot (제1주차장 상단 야외주차장, EL +3.4)
-          var upperLotBase = new THREE.Mesh(
-            new THREE.BoxGeometry(30, upperLotY - backH + 1, 18),
-            wallMat
-          );
-          upperLotBase.position.set(22, backH + (upperLotY - backH) / 2 - 0.5, -36);
-          terrain.add(upperLotBase);
-
+          // 2) Uppermost NE Outdoor Parking Terrace (EL +3.3 behind 제1·2주차장)
           var upperLotDeck = new THREE.Mesh(
-            new THREE.BoxGeometry(28, 0.35, 16),
+            new THREE.BoxGeometry(32, 0.35, 14),
             new THREE.MeshStandardMaterial({ map: PARKING_TOP_TEX, roughness: 0.9 })
           );
-          upperLotDeck.position.set(22, upperLotY + 0.15, -36);
+          upperLotDeck.position.set(41, upperLotY + 0.18, -39);
           upperLotDeck.receiveShadow = true;
           terrain.add(upperLotDeck);
 
-          // 5) Baekyang-daero (백양대로, South, Z ≈ +46, y = -5.4) — 6-lane curved highway
-          var baegyangCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(-82, highwayY + 0.12, 48),
-            new THREE.Vector3(-25, highwayY + 0.12, 46.5),
-            new THREE.Vector3(25,  highwayY + 0.12, 44.5),
-            new THREE.Vector3(82,  highwayY + 0.12, 42)
-          ]);
-          var bPts = baegyangCurve.getPoints(34);
-          for (var i = 0; i < bPts.length - 1; i++) {
-            var pA = bPts[i], pB = bPts[i + 1];
-            var segLen = pA.distanceTo(pB) + 0.6;
-            var seg = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.2, 11.5), roadMat);
-            seg.position.set((pA.x + pB.x) / 2, highwayY + 0.1, (pA.z + pB.z) / 2);
-            seg.rotation.y = -Math.atan2(pB.z - pA.z, pB.x - pA.x);
-            terrain.add(seg);
+          // 3) 백양대로 (South 4-lane road at EL -1.7) + Parallel Elevated Viaduct (고가도로)
+          terrain.add(createSlopedRoad([
+            [-104, highwayY, 47], [-35, highwayY, 45], [30, highwayY, 42.5], [104, highwayY, 40]
+          ], 11.5, 0x334155, { centerLine: true, centerLineColor: 0xeab308, yLift: 0.18 }));
 
-            var med = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.26, 0.5), new THREE.MeshBasicMaterial({ color: 0xeab308 }));
-            med.position.set((pA.x + pB.x) / 2, highwayY + 0.15, (pA.z + pB.z) / 2);
-            med.rotation.y = seg.rotation.y;
-            terrain.add(med);
+          terrain.add(createSlopedRoad([
+            [-104, highwayY + 4.2, 55], [-35, highwayY + 4.2, 53], [30, highwayY + 4.2, 50.5], [104, highwayY + 4.2, 48]
+          ], 7.2, 0x475569, { centerLine: true, yLift: 0.1 }));
+          var pierMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+          for (var px = -80; px <= 80; px += 22) {
+            var pz = 52 - (px / 104) * 3.5;
+            var pier = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 4.4, 10), pierMat);
+            pier.position.set(px, highwayY + 2.1, pz);
+            terrain.add(pier);
           }
 
-          // 6) Red-Striped South Exit Ramp descending from Central Junction down to Baekyang-daero
-          addRoadSegment(terrain, new THREE.Vector3(5, 0.1, 31), new THREE.Vector3(20, -2.5, 39), 5.2, redRoadMat, 0.1);
-          addRoadSegment(terrain, new THREE.Vector3(20, -2.5, 39), new THREE.Vector3(36, highwayY + 0.2, 44), 5.2, redRoadMat, 0.1);
+          // 4) 백양대로 → 병원 붉은 경사 램프 (with yellow/black guard bollards)
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [48, 40], [34, 37.5], [23, 35.0], [14, 32.0]
+          ]), 5.8, 0x991b1b, { centerLine: true, guardBlocks: true, guardSide: 1, yLift: 0.22 }));
 
-          // 7) Front Gate (정문, SW) Sloped Entry + Wooden Stairway + Iconic Blue Glass Exterior Elevator
-          addRoadSegment(terrain, new THREE.Vector3(-56, -3.8, 39), new THREE.Vector3(-34, 0.1, 32), 6.2, redRoadMat, 0.1);
-          addRoadSegment(terrain, new THREE.Vector3(-34, 0.1, 32), new THREE.Vector3(5, 0.1, 31), 6.2, roadMat, 0.1);
+          // 5) 정문 진입 경사로 (SW 정문 -> 본관 front shuttle rotary plaza)
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [-60, 36], [-48, 35], [-36, 33.5], [-12, 33.0], [14, 32.0]
+          ]), 6.4, 0x334155, { centerLine: true, guardBlocks: true, guardSide: 1, yLift: 0.22 }));
 
-          // Front Gate Blue Glass Exterior Elevator Tower & Wooden Stairs
-          var frontElvTower = new THREE.Mesh(new THREE.BoxGeometry(2.6, 8.2, 2.6), glassElvMat);
-          frontElvTower.position.set(-41.5, -0.5, 33.5);
-          terrain.add(frontElvTower);
-
-          var woodenStairs = new THREE.Mesh(
-            new THREE.BoxGeometry(2.2, 0.4, 9.5),
-            new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.9 })
-          );
-          woodenStairs.position.set(-37.5, -1.8, 35.5);
-          woodenStairs.rotation.x = 0.42;
-          woodenStairs.rotation.y = -0.35;
-          terrain.add(woodenStairs);
-
-          // 8) Front Plaza Shuttle Bus Oval Turnaround in front of Bon-gwan
           var ovalRing = new THREE.Mesh(
-            new THREE.RingGeometry(4.2, 4.8, 32),
+            new THREE.RingGeometry(4.0, 4.6, 32),
             new THREE.MeshBasicMaterial({ color: 0xeab308, side: THREE.DoubleSide })
           );
           ovalRing.rotation.x = -Math.PI / 2;
-          ovalRing.scale.set(2.1, 0.85, 1);
-          ovalRing.position.set(-16, 0.12, 29);
+          ovalRing.scale.set(2.4, 0.78, 1);
+          ovalRing.position.set(-18, getTerrainY(-18, 30.5) + 0.24, 30.5);
           terrain.add(ovalRing);
 
-          // 9) Central Sloped Driveway (GL 0 -> Mid-Junction y=3.2 -> Upper Terrace EL+2 y=6.2)
-          addRoadSegment(terrain, new THREE.Vector3(5, 0.1, 31), new THREE.Vector3(5.2, 3.2, 7.5), 6.6, roadMat, 0.1);
-          // East branch under 재활1F↔동관3F bridge toward 장례식장
-          addRoadSegment(terrain, new THREE.Vector3(5.2, 3.2, 7.5), new THREE.Vector3(33, 1.5, 7.5), 5.6, roadMat, 0.1);
-          // North branch climbing under 별관3F↔재활3F bridge to 제1·2주차장 입구
-          addRoadSegment(terrain, new THREE.Vector3(5.2, 3.2, 7.5), new THREE.Vector3(5.5, backH + 0.1, -13), 6.6, roadMat, 0.1);
-          // Red rear service road running behind Byeol-gwan to Yoyang Hospital
-          addRoadSegment(terrain, new THREE.Vector3(5.5, backH + 0.1, -13), new THREE.Vector3(-25, backH + 0.1, -13), 4.6, redRoadMat, 0.1);
+          // 정문 외부 파란 유리 엘리베이터 & 목재 계단 (SW)
+          var frontElvTower = new THREE.Mesh(new THREE.BoxGeometry(2.5, 7.6, 2.5), glassElvMat);
+          frontElvTower.position.set(-51, -0.4, 34.5);
+          terrain.add(frontElvTower);
 
-          // 10) Eomji-ro (엄지로) & Back Gate (후문) + 2nd Blue Glass Exterior Elevator Tower
-          var eomjiRoad = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.2, 92), roadMat);
-          eomjiRoad.position.set(-60, -2.2, 4);
-          eomjiRoad.rotation.y = 0.22;
-          terrain.add(eomjiRoad);
+          var woodenStairs = new THREE.Mesh(
+            new THREE.BoxGeometry(2.0, 0.35, 8.8),
+            new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.9 })
+          );
+          woodenStairs.position.set(-47.5, -1.6, 36.2);
+          woodenStairs.rotation.x = 0.38;
+          woodenStairs.rotation.y = -0.35;
+          terrain.add(woodenStairs);
 
-          addRoadSegment(terrain, new THREE.Vector3(-58, -1.5, 4), new THREE.Vector3(-42, 1.8, -5), 5.0, roadMat, 0.1);
+          // 6) 양지로 (Western edge climbing NNW)
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [-58, 45], [-62, 35], [-70, 16], [-78, -2]
+          ]), 6.4, 0x334155, { centerLine: true, yLift: 0.22 }));
 
-          // High stone retaining wall & 2nd Blue Glass Exterior Elevator at Back Gate (후문 -> 요양병원)
-          var backElvTower = new THREE.Mesh(new THREE.BoxGeometry(2.6, 8.8, 2.6), glassElvMat);
-          backElvTower.position.set(-39, 4.2, -5.5);
+          // 7) 양지로8번길 (Branching NE from 양지로 to 후문)
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [-70, 16], [-59, 9], [-48, 2]
+          ]), 5.2, 0x334155, { centerLine: true, yLift: 0.22 }));
+
+          // 8) 후문 → 요양병원 왼편(서측) 상행 경사로 (NEW!) + NW Upper Parking Branch
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [-48, 2], [-52, -5], [-57, -14], [-63, -24], [-69, -35]
+          ]), 5.2, 0x334155, { centerLine: true, yLift: 0.22 }));
+
+          // Curved branch around NW end of Yoyang into Yoyang's NW upper parking lot
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [-63, -24], [-58, -35], [-49, -40], [-41, -38]
+          ]), 4.6, 0x334155, { centerLine: true, yLift: 0.22 }));
+
+          var yoyangLot = new THREE.Mesh(
+            new THREE.BoxGeometry(12, 0.3, 14),
+            new THREE.MeshStandardMaterial({ map: PARKING_TOP_TEX, roughness: 0.9 })
+          );
+          yoyangLot.position.set(-51.5, backH + 0.2, -36.5);
+          yoyangLot.rotation.y = 0.56;
+          terrain.add(yoyangLot);
+
+          // Short eastbound back-gate driveway leading to 후문 파란색 외부 유리 엘리베이터
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [-48, 2], [-35, 2]
+          ]), 4.6, 0x334155, { yLift: 0.22 }));
+
+          var backRetainingWall = new THREE.Mesh(
+            new THREE.BoxGeometry(10, 3.6, 1.2),
+            new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.95 })
+          );
+          backRetainingWall.position.set(-41, 2.2, 4.8);
+          backRetainingWall.rotation.y = 0.15;
+          terrain.add(backRetainingWall);
+
+          var backElvTower = new THREE.Mesh(new THREE.BoxGeometry(2.5, 8.2, 2.5), glassElvMat);
+          backElvTower.position.set(-34.5, 4.0, 2.0);
           terrain.add(backElvTower);
 
-          var backElvWalkway = new THREE.Mesh(
-            new THREE.BoxGeometry(2.2, 0.5, 7.5),
-            new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 })
-          );
-          backElvWalkway.position.set(-37.5, backH + 0.4, -9.2);
-          backElvWalkway.rotation.y = 0.35;
-          terrain.add(backElvWalkway);
+          // 9) 중앙 경사로 & 원내 도로
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [14, 32], [20.5, 21], [20.5, 5], [20.5, -14], [20.5, -26]
+          ]), 6.2, 0x334155, { centerLine: true, yLift: 0.22 }));
 
-          // West residential blocks silhouettes
+          // East branch under 재활↔동관 bridge to 장례식장
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [20.5, 5], [36, 5], [52, 5]
+          ]), 5.4, 0x334155, { centerLine: true, yLift: 0.22 }));
+
+          // West service road behind 별관
+          terrain.add(createSlopedRoad(sampleRoadPts([
+            [20.5, -22], [16, -22], [0, -22], [-20, -22]
+          ]), 4.4, 0x991b1b, { yLift: 0.22 }));
+
+          // Subtle West Residential Block Silhouettes
           var hoodMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.95 });
           [
-            { x: -72, z: -18, w: 9, h: 6, d: 11 },
-            { x: -74, z: -2,  w: 10, h: 7, d: 10 },
-            { x: -71, z: 14,  w: 8, h: 6, d: 12 },
-            { x: -73, z: 30,  w: 10, h: 8, d: 10 }
+            { x: -82, z: -10, w: 9, h: 6, d: 11 },
+            { x: -80, z:  6,  w: 10, h: 7, d: 10 },
+            { x: -77, z:  22, w: 8, h: 6, d: 12 },
+            { x: -74, z:  36, w: 10, h: 7, d: 10 }
           ].forEach(function (hb) {
+            var baseH = getTerrainY(hb.x, hb.z);
             var m = new THREE.Mesh(new THREE.BoxGeometry(hb.w, hb.h, hb.d), hoodMat);
-            m.position.set(hb.x, -2.0 + hb.h / 2, hb.z);
+            m.position.set(hb.x, baseH + hb.h / 2, hb.z);
             m.rotation.y = 0.22;
             terrain.add(m);
           });
 
-          // 11) 체육공원 (Sports Park / Tennis Courts on NE terrace EL +2.6)
-          var sportsBase = new THREE.Mesh(new THREE.BoxGeometry(15, 2.0, 16), wallMat);
-          sportsBase.position.set(44, backH + 0.8, -11);
+          // 10) 체육공원 (Tennis Courts on NE corner x: 62, z: -22)
+          var sportsBase = new THREE.Mesh(new THREE.BoxGeometry(14.5, 1.4, 14.5), wallMat);
+          sportsBase.position.set(62, backH + 0.4, -22);
           terrain.add(sportsBase);
           var sportsCourt = new THREE.Mesh(
-            new THREE.BoxGeometry(14, 0.35, 15),
+            new THREE.BoxGeometry(14, 0.35, 14),
             new THREE.MeshStandardMaterial({ map: createTennisCourtTexture(), roughness: 0.9 })
           );
-          sportsCourt.position.set(44, backH + 1.95, -11);
+          sportsCourt.position.set(62, backH + 1.2, -22);
           terrain.add(sportsCourt);
 
-          // 12) Mt. Baegyang (백양산) Forested Backdrop
+          // 11) Mt. Baegyang (백양산) Forested Backdrop
           var mtnMat1 = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.96, flatShading: true });
           var mtnMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.96, flatShading: true });
           [
-            { x: -38, y: 20, z: -66, r: 44, h: 42, mat: mtnMat1 },
-            { x: 4,   y: 23, z: -72, r: 52, h: 48, mat: mtnMat2 },
-            { x: 48,  y: 19, z: -62, r: 42, h: 38, mat: mtnMat1 },
-            { x: 70,  y: 15, z: -28, r: 34, h: 30, mat: mtnMat2 }
+            { x: -46, y: 24, z: -76, r: 46, h: 42, mat: mtnMat1 },
+            { x: 8,   y: 27, z: -80, r: 54, h: 48, mat: mtnMat2 },
+            { x: 62,  y: 22, z: -72, r: 44, h: 38, mat: mtnMat1 },
+            { x: 92,  y: 18, z: -28, r: 34, h: 30, mat: mtnMat2 }
           ].forEach(function (h) {
             var cone = new THREE.Mesh(new THREE.ConeGeometry(h.r, h.h, 6), h.mat);
             cone.position.set(h.x, h.y, h.z);
@@ -1820,14 +2601,15 @@
             terrain.add(cone);
           });
 
-          // Landmark Pills
+          // 3D Road & Gate Landmark Pills
           [
-            { text: '백양대로 (EL -1.7)', pos: [0, highwayY + 2.6, 46], bg: 'rgba(30,41,59,0.9)', bd: '#eab308', tc: '#fef08a' },
-            { text: '엄지로',             pos: [-62, 1.0, 16],         bg: 'rgba(30,41,59,0.9)', bd: '#94a3b8', tc: '#e2e8f0' },
-            { text: '정문 · 외부ELV',     pos: [-45, 4.6, 35],         bg: 'rgba(15,118,110,0.92)', bd: '#5eead4', tc: '#ffffff' },
-            { text: '후문 · 외부ELV',     pos: [-43, 8.8, -5.5],       bg: 'rgba(15,118,110,0.92)', bd: '#5eead4', tc: '#ffffff' },
-            { text: '체육공원',           pos: [44, backH + 4.4, -11], bg: 'rgba(21,128,61,0.92)', bd: '#86efac', tc: '#ffffff' },
-            { text: '상단 야외주차장',    pos: [22, upperLotY + 2.4, -36], bg: 'rgba(30,41,59,0.9)', bd: '#60a5fa', tc: '#dbeafe' }
+            { text: '백양대로',        pos: [4,   highwayY + 2.4, 44],   bg: 'rgba(30,41,59,0.92)',   bd: '#eab308', tc: '#fef08a' },
+            { text: '정문',            pos: [-58, -0.5, 36.0],           bg: 'rgba(15,118,110,0.92)', bd: '#5eead4', tc: '#ffffff' },
+            { text: '양지로',          pos: [-68,  2.2, 22.0],           bg: 'rgba(30,41,59,0.92)',   bd: '#94a3b8', tc: '#e2e8f0' },
+            { text: '양지로8번길',     pos: [-59,  3.8,  9.0],           bg: 'rgba(30,41,59,0.92)',   bd: '#94a3b8', tc: '#e2e8f0' },
+            { text: '후문',            pos: [-48,  6.2,  2.0],           bg: 'rgba(15,118,110,0.92)', bd: '#5eead4', tc: '#ffffff' },
+            { text: '요양병원 진입로', pos: [-59,  7.6, -18.0],          bg: 'rgba(88,28,135,0.92)',  bd: '#c084fc', tc: '#f3e8ff' },
+            { text: '체육공원',        pos: [62,  backH + 3.6, -22],     bg: 'rgba(21,128,61,0.92)',  bd: '#86efac', tc: '#ffffff' }
           ].forEach(function (lm) {
             var sp = createLandmarkPillSprite(lm.text, lm.bg, lm.bd, lm.tc);
             sp.position.set(lm.pos[0], lm.pos[1], lm.pos[2]);
@@ -1841,11 +2623,11 @@
             new THREE.CylinderGeometry(0.22, 0.22, 32, 12),
             new THREE.MeshBasicMaterial({ color: 0x64748b })
           );
-          pole.position.set(-54, 10.5, 4);
+          pole.position.set(-56, 10.5, 4);
           rulerGroup.add(pole);
 
           [
-            { el: -1.7, label: '백양대로 (EL -1.7)', hl: false },
+            { el: -1.6, label: '백양대로 (EL -1.6)', hl: false },
             { el: 0,    label: 'GL 0 (본관·동관 1F)', hl: false },
             { el: 2,    label: 'EL +2 ★ 메인연결층', hl: true },
             { el: 5,    label: 'EL +5 (본관7·별관5)', hl: false },
@@ -1853,7 +2635,7 @@
           ].forEach(function (t) {
             var y = t.el * FLOOR_H;
             var lineGeo = new THREE.BufferGeometry().setFromPoints([
-              new THREE.Vector3(-54, y, 4),
+              new THREE.Vector3(-56, y, 4),
               new THREE.Vector3(56, y, 4)
             ]);
             var lineMat = new THREE.LineDashedMaterial({
@@ -1865,7 +2647,7 @@
             rulerGroup.add(line);
 
             var sp = createRulerSprite(t.label, t.hl);
-            sp.position.set(-62, y + 0.6, 4);
+            sp.position.set(-64, y + 0.6, 4);
             rulerGroup.add(sp);
           });
 
@@ -1873,7 +2655,7 @@
         }
 
         // =====================================================================
-        // 9. BUILD BUILDINGS, PHOTO-MATCHED PARKING DECKS & NEON-RIM BRIDGES
+        // 9. BUILD BUILDINGS, PARKING DECKS, EAST-WING 응급실 & 8 BRIDGES
         // =====================================================================
         var interactiveMeshes = [];
         var floorMap = new Map();
@@ -1906,9 +2688,9 @@
 
               var topMatOpts = {
                 color: isTopFloor && bldg.roofColor ? bldg.roofColor : bldg.hex,
-                roughness: 0.92, metalness: 0.02, transparent: true, opacity: 0.96
+                roughness: 0.9, metalness: 0.02, transparent: true, opacity: 0.96
               };
-              if (isTopFloor && bldg.isParking) {
+              if (bldg.isParking && isTopFloor) {
                 topMatOpts.map = PARKING_TOP_TEX;
                 topMatOpts.color = 0xffffff;
               }
@@ -1934,10 +2716,11 @@
               scene.add(mesh);
               interactiveMeshes.push(mesh);
 
-              // Secondary architectural wings
               var wingMeshes = [];
               if (bldg.wings && bldg.wings.length > 0) {
                 bldg.wings.forEach(function (wg) {
+                  if (wg.minEl !== undefined && floor.el < wg.minEl) return;
+                  if (wg.maxEl !== undefined && floor.el > wg.maxEl) return;
                   var wGeo = new THREE.BoxGeometry(wg.w, h, wg.d);
                   var wMat = new THREE.MeshStandardMaterial({
                     color: bldg.hex, roughness: 0.88, metalness: 0.04, transparent: true, opacity: 0.96
@@ -1962,16 +2745,27 @@
               floorMap.set(floor.id, { mesh: mesh, bldg: bldg, floor: floor, mats: mats, wingMeshes: wingMeshes });
             });
 
-            // Open-Deck Parking Slabs & Photo-Matched Signboards (제4주차장 & 제1·2주차장)
+            // Corner Dock Vestibule at Yoyang SE corner (-30.3, EL+2 center, -17.5) for unclipped bridge start
+            if (bldg.id === 'yoyang') {
+              var dockMat = new THREE.MeshStandardMaterial({
+                color: 0x091e26, emissive: 0x0f766e, emissiveIntensity: 0.25, roughness: 0.85, transparent: true, opacity: 0.98
+              });
+              var dockMesh = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.3, 3.4), dockMat);
+              dockMesh.position.set(-30.3, 2 * FLOOR_H + FLOOR_H * 0.5, -17.5);
+              dockMesh.rotation.y = rotY;
+              scene.add(dockMesh);
+              extraMeshes.push(dockMesh);
+            }
+
+            // Open-Deck Parking Slabs & Signboards
             if (bldg.isParking) {
-              var deckCount = bldg.id === 'park4' ? 4 : 3;
-              var baseY = bldg.floors[0].el * FLOOR_H;
+              var deckCount = 4;
+              var slabMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9, transparent: true, opacity: 0.92 });
+              var baseEl = bldg.floors[0].el * FLOOR_H;
               var totalH = bldg.floors[0].span * FLOOR_H;
-              for (var dIdx = 1; dIdx < deckCount; dIdx++) {
-                var slabY = baseY + (totalH / deckCount) * dIdx;
-                var slabMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85, transparent: true, opacity: 0.95 });
-                var slab = new THREE.Mesh(new THREE.BoxGeometry(bldg.w + 0.5, 0.28, bldg.d + 0.5), slabMat);
-                slab.position.set(bldg.x, slabY, bldg.z);
+              for (var dk = 1; dk < deckCount; dk++) {
+                var slab = new THREE.Mesh(new THREE.BoxGeometry(bldg.w + 0.3, 0.28, bldg.d + 0.3), slabMat);
+                slab.position.set(bldg.x, baseEl + (totalH / deckCount) * dk, bldg.z);
                 scene.add(slab);
                 extraMeshes.push(slab);
               }
@@ -1991,17 +2785,26 @@
               }
             }
 
-            // Red 응급실 Canopy on Bon-gwan SE 1F facing central driveway
+            // Red 응급실 Canopy on 본관 EAST Wing (x = +14.2, z = +18 — ZERO overlap with 1F front text!)
             if (bldg.hasEmergencyCanopy) {
+              var porchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, transparent: true, opacity: 0.96 });
+              var porch = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.4, 8.2), porchMat);
+              porch.position.set(14.7, 1.2, 18.0);
+              scene.add(porch);
+              extraMeshes.push(porch);
+
               var erTex = createSignBoardTexture('응 급 실  (안심응급실)', '#dc2626', '#ffffff', '#fca5a5');
-              var erMat = new THREE.MeshStandardMaterial({ map: erTex, emissive: new THREE.Color(0xffffff), emissiveMap: erTex, emissiveIntensity: 0.35, transparent: true, opacity: 0.99 });
-              var erBox = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.35, 0.4), erMat);
-              erBox.position.set(bldg.x + 10.5, 2.2, bldg.z + bldg.d / 2 + 0.35);
+              var erMat = new THREE.MeshStandardMaterial({
+                map: erTex, emissive: new THREE.Color(0xffffff), emissiveMap: erTex,
+                emissiveIntensity: 0.35, transparent: true, opacity: 0.99
+              });
+              var erBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.3, 7.6), erMat);
+              erBox.position.set(15.55, 2.35, 18.0);
               scene.add(erBox);
               extraMeshes.push(erBox);
             }
 
-            // Intermediate Structural Shaft for 신체검사장 (between B1 and 3F so it never floats!)
+            // Intermediate Structural Shaft for 신체검사장
             if (bldg.hasIntermediateShaft) {
               var shaftMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, transparent: true, opacity: 0.92 });
               var shaftMesh = new THREE.Mesh(new THREE.BoxGeometry(bldg.w * 0.84, 4 * FLOOR_H, bldg.d * 0.84), shaftMat);
@@ -2022,7 +2825,7 @@
                   var panelMat = new THREE.MeshStandardMaterial({
                     color: 0x1d4ed8, roughness: 0.35, metalness: 0.4, transparent: true, opacity: 0.98
                   });
-                  var pw = bldg.id === 'yoyang' ? 6.2 : 5.4;
+                  var pw = bldg.id === 'yoyang' ? 6.0 : 5.4;
                   var pd = bldg.id === 'yoyang' ? 4.2 : 6.8;
                   var panel = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.2, pd), panelMat);
                   var ox = (c - (cols - 1) / 2) * (pw + 1.1);
@@ -2050,7 +2853,7 @@
             });
           });
 
-          // 8 High-Visibility Connecting Bridges with Glowing Cyan-Teal Outer Frame Rails
+          // 8 High-Visibility Connecting Bridges with Per-Face Directional UV Textures
           BRIDGES.forEach(function (br) {
             var x1 = br.p1[0], z1 = br.p1[1];
             var x2 = br.p2[0], z2 = br.p2[1];
@@ -2097,7 +2900,6 @@
             mesh.castShadow = true;
             mesh.userData = { type: 'bridge', bridge: br };
 
-            // Neon Cyan-Teal Rim Rails along top & bottom edges for unmistakable corridor visibility
             var railMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.95 });
             var railGeo = new THREE.BoxGeometry(len + 0.1, 0.16, 0.16);
             [
@@ -2244,7 +3046,15 @@
           progress: 0,
           speedMult: 1.0,
           baseSpeed: 0.00010,
-          cameraFollow: true
+          cameraFollow: true,
+          avatarMode: 'both',
+          activeStepIdx: -1
+        };
+
+        var activeStepHighlight = {
+          floorId: null,
+          bridgeId: null,
+          until: 0
         };
 
         function buildNavigationGraph() {
@@ -2383,9 +3193,14 @@
         }
 
         function sampleRouteAt(routeObj, u) {
-          var clamped = Math.max(0, Math.min(1, u));
-          var targetD = clamped * routeObj.totalLen;
+          var clamped = Math.max(0, Math.min(1, isNaN(u) ? 0 : u));
           var segs = routeObj.segments;
+          if (!segs || segs.length === 0) {
+            var pFallback = getFloorWaypoint(routeObj.startId);
+            return { pos: pFallback, dir: new THREE.Vector3(0, 0, 1), segType: 'horizontal', stepIdx: 0 };
+          }
+          var safeTotal = routeObj.totalLen > 0.001 ? routeObj.totalLen : 1;
+          var targetD = clamped * safeTotal;
           var seg = segs[segs.length - 1];
           for (var i = 0; i < segs.length; i++) {
             if (targetD <= segs[i].endD || i === segs.length - 1) {
@@ -2393,10 +3208,23 @@
               break;
             }
           }
-          var localT = seg.len > 0 ? Math.max(0, Math.min(1, (targetD - seg.startD) / seg.len)) : 0;
+          var localT = seg.len > 0.0001 ? Math.max(0, Math.min(1, (targetD - seg.startD) / seg.len)) : 0;
           var pos = new THREE.Vector3().lerpVectors(seg.pA, seg.pB, localT);
-          var dir = new THREE.Vector3().subVectors(seg.pB, seg.pA).normalize();
-          return { pos: pos, dir: dir, segType: seg.segType, stepIdx: seg.stepIdx };
+          var dir = new THREE.Vector3().subVectors(seg.pB, seg.pA);
+          if (dir.lengthSq() < 0.0001) dir.set(0, 0, 1);
+          else dir.normalize();
+
+          // Map progress u to 1:1 Step index (0 = Start, 1..N = Edges, N+1 = Arrival)
+          var resolvedStepIdx = 0;
+          if (clamped >= 0.998) {
+            resolvedStepIdx = routeObj.steps.length - 1;
+          } else if (clamped <= 0.005) {
+            resolvedStepIdx = 0;
+          } else {
+            resolvedStepIdx = seg.stepIdx + 1;
+          }
+
+          return { pos: pos, dir: dir, segType: seg.segType, stepIdx: resolvedStepIdx };
         }
 
         function disposeGroupChildren(group) {
@@ -2420,12 +3248,13 @@
           tourState.playing = false;
           if (resetProgress) {
             tourState.progress = 0;
+            tourState.activeStepIdx = -1;
             updateTourSliderUI(0);
+            document.querySelectorAll('.route-step-btn').forEach(function (b) {
+              b.classList.remove('active', 'ring-2', 'ring-amber-400', 'bg-amber-950/60');
+            });
           }
           document.getElementById('btn-tour-play').textContent = '▶ 재생';
-          document.querySelectorAll('.route-step-btn').forEach(function (b) {
-            b.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-950/60');
-          });
         }
 
         function clearActiveRoute() {
@@ -2435,11 +3264,59 @@
           walker.root.visible = false;
           candidateRoutes = [];
           activeRoute = null;
+          activeStepHighlight.floorId = null;
+          activeStepHighlight.bridgeId = null;
           document.getElementById('route-result-box').classList.add('hidden');
           document.getElementById('route-active-dot').classList.add('hidden');
           document.getElementById('mobile-route-dot').classList.add('hidden');
           document.getElementById('tour-player-bar').classList.add('hidden');
           applyVisualStates(0);
+        }
+
+        /**
+         * Unified Step Jump Controller (called by step clicks, Prev/Next buttons)
+         * Guarantees 100% click response, exact tStart jump, smooth camera focus, and auto-play
+         */
+        function jumpToStep(stepIdx, autoPlay) {
+          if (!activeRoute || !activeRoute.steps || activeRoute.steps.length === 0) return;
+          if (autoPlay === undefined) autoPlay = true;
+
+          var clampedIdx = Math.max(0, Math.min(activeRoute.steps.length - 1, Number(stepIdx)));
+          var step = activeRoute.steps[clampedIdx];
+          if (!step) return;
+
+          // 1. Place avatar at exact normalized tStart of the step
+          tourState.progress = step.tStart;
+          updateTourSliderUI(step.tStart);
+
+          // 2. Handle Start / Middle / Arrival playback state
+          if (step.type === 'end') {
+            tourState.playing = false;
+            document.getElementById('btn-tour-play').textContent = '▶ 재생';
+          } else if (autoPlay) {
+            tourState.playing = true;
+            document.getElementById('btn-tour-play').textContent = '⏸ 정지';
+          }
+
+          // 3. Pulse highlight on step's floor or bridge
+          activeStepHighlight.floorId = step.floorCode || null;
+          activeStepHighlight.bridgeId = step.bridgeId || null;
+          activeStepHighlight.until = performance.now() + 2600;
+
+          // 4. Cancel any existing camLerp and smoothly focus on this step (~0.55s)
+          //    (While camLerp is active, tourState.cameraFollow will NOT overwrite it)
+          camLerp = null;
+          flyCameraTo(step.camPos, step.focusPos, 550);
+
+          // 5. Update avatar pose, active step highlight, caption & mobile UI
+          updateWalkerPose(tourState.progress, performance.now(), clampedIdx);
+          document.getElementById('tour-player-bar').classList.remove('hidden');
+          document.getElementById('mobile-preview-chip').classList.add('hidden');
+
+          if (isMobileViewport()) {
+            setMobileSheet('none');
+          }
+          applyVisualStates(performance.now());
         }
 
         function describeRouteMeta(route, idx, startId, endId) {
@@ -2495,15 +3372,44 @@
           });
 
           var segInfo = buildPathSegments(route.edges, startId);
+          var safeTotalLen = segInfo.totalLen > 0.001 ? segInfo.totalLen : 1;
           var floorSet = new Set([startId, endId]);
           var bridgeSet = new Set();
           var steps = [];
 
+          // Step 0: Start Step
+          var startFloorEntry = floorMap.get(startId);
+          var startWp = getFloorWaypoint(startId);
+          steps.push({
+            type: 'start',
+            icon: '📍',
+            title: '출발 · ' + startFloorEntry.bldg.shortName + ' ' + startFloorEntry.floor.label,
+            sub: startFloorEntry.floor.summary,
+            caption: '📍 출발 · ' + startFloorEntry.bldg.shortName + ' ' + startFloorEntry.floor.label + '에서 이동을 시작합니다',
+            tStart: 0.0,
+            tEnd: 0.01,
+            focusPos: [startWp.x, startWp.y, startWp.z],
+            camPos: [startWp.x + 18, Math.max(startWp.y + 18, 16), startWp.z + 32],
+            buildingId: startFloorEntry.bldg.id,
+            floorCode: startId,
+            bridgeId: null,
+            elvFrom: null,
+            elvTo: null
+          });
+
+          // Middle Steps (1..N)
           route.edges.forEach(function (e, eIdx) {
             floorSet.add(e.from);
             floorSet.add(e.to);
             var fFrom = floorMap.get(e.from);
             var fTo   = floorMap.get(e.to);
+
+            // Compute exact normalized [tStart, tEnd] for this edge's segments
+            var edgeSegs = segInfo.segments.filter(function (sg) { return sg.stepIdx === eIdx; });
+            var tStart = edgeSegs.length > 0 ? (edgeSegs[0].startD / safeTotalLen) : 0;
+            var tEnd   = edgeSegs.length > 0 ? (edgeSegs[edgeSegs.length - 1].endD / safeTotalLen) : 1;
+            var midSeg = edgeSegs.length > 0 ? edgeSegs[Math.floor(edgeSegs.length / 2)] : null;
+            var focusV = midSeg ? new THREE.Vector3().lerpVectors(midSeg.pA, midSeg.pB, 0.5) : getFloorWaypoint(e.to);
 
             if (e.type === 'elevator') {
               var pFrom = getFloorWaypoint(e.from);
@@ -2535,27 +3441,77 @@
                 routeGroup.add(elvBadge);
               }
               steps.push({
+                type: 'elevator',
                 icon: '🛗',
                 title: fFrom.bldg.shortName + ' ELV: ' + fFrom.floor.label + ' → ' + fTo.floor.label,
                 sub: '엘리베이터 수직 이동',
-                caption: 'Step ' + (eIdx + 1) + '/' + route.edges.length + ' · ' + fFrom.bldg.shortName + ' ELV (' + fFrom.floor.label + ' → ' + fTo.floor.label + ')'
+                caption: '🛗 ' + fFrom.bldg.shortName + ' 엘리베이터 (' + fFrom.floor.label + ' → ' + fTo.floor.label + ')',
+                tStart: tStart,
+                tEnd: tEnd,
+                focusPos: [focusV.x, focusV.y, focusV.z],
+                camPos: [focusV.x + 20, Math.max(focusV.y + 16, 18), focusV.z + 34],
+                buildingId: fFrom.bldg.id,
+                floorCode: e.to,
+                bridgeId: null,
+                elvFrom: fFrom.floor.label,
+                elvTo: fTo.floor.label
               });
             } else if (e.type === 'bridge') {
               bridgeSet.add(e.meta.bridge.id);
               steps.push({
+                type: 'bridge',
                 icon: '🌉',
                 title: fFrom.bldg.shortName + ' ' + fFrom.floor.label + ' ↔ ' + fTo.bldg.shortName + ' ' + fTo.floor.label,
                 sub: 'EL +' + e.meta.bridge.el + ' 연결통로 횡단',
-                caption: 'Step ' + (eIdx + 1) + '/' + route.edges.length + ' · ' + fFrom.bldg.shortName + ' ' + fFrom.floor.label + ' ↔ ' + fTo.bldg.shortName + ' ' + fTo.floor.label + ' 연결통로'
+                caption: '🌉 ' + fFrom.bldg.shortName + ' ' + fFrom.floor.label + ' ↔ ' + fTo.bldg.shortName + ' ' + fTo.floor.label + ' 연결통로 횡단',
+                tStart: tStart,
+                tEnd: tEnd,
+                focusPos: [focusV.x, focusV.y, focusV.z],
+                camPos: [focusV.x + 20, Math.max(focusV.y + 20, 18), focusV.z + 32],
+                buildingId: fTo.bldg.id,
+                floorCode: e.to,
+                bridgeId: e.meta.bridge.id,
+                elvFrom: null,
+                elvTo: null
               });
             } else {
               steps.push({
+                type: 'outdoor',
                 icon: '🚶',
                 title: e.meta.label,
                 sub: fFrom.bldg.shortName + ' ' + fFrom.floor.label + ' → ' + fTo.bldg.shortName + ' ' + fTo.floor.label,
-                caption: 'Step ' + (eIdx + 1) + '/' + route.edges.length + ' · ' + e.meta.label
+                caption: '🚶 ' + e.meta.label,
+                tStart: tStart,
+                tEnd: tEnd,
+                focusPos: [focusV.x, focusV.y, focusV.z],
+                camPos: [focusV.x + 20, Math.max(focusV.y + 20, 18), focusV.z + 34],
+                buildingId: fTo.bldg.id,
+                floorCode: e.to,
+                bridgeId: null,
+                elvFrom: null,
+                elvTo: null
               });
             }
+          });
+
+          // Last Step: Arrival Step
+          var endFloorEntry = floorMap.get(endId);
+          var endWp = getFloorWaypoint(endId);
+          steps.push({
+            type: 'end',
+            icon: '🏁',
+            title: '도착 · ' + endFloorEntry.bldg.shortName + ' ' + endFloorEntry.floor.label,
+            sub: endFloorEntry.floor.summary,
+            caption: '🏁 도착 완료 · ' + endFloorEntry.bldg.shortName + ' ' + endFloorEntry.floor.label,
+            tStart: 1.0,
+            tEnd: 1.0,
+            focusPos: [endWp.x, endWp.y, endWp.z],
+            camPos: [endWp.x + 18, Math.max(endWp.y + 18, 16), endWp.z + 32],
+            buildingId: endFloorEntry.bldg.id,
+            floorCode: endId,
+            bridgeId: null,
+            elvFrom: null,
+            elvTo: null
           });
 
           var tubePts = [];
@@ -2631,24 +3587,16 @@
           stepsEl.innerHTML = '';
           steps.forEach(function (st, sIdx) {
             var btn = document.createElement('button');
-            btn.className = 'route-step-btn w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] flex items-start gap-2 transition';
+            btn.type = 'button';
+            btn.dataset.stepIdx = String(sIdx);
+            btn.className = 'step-item route-step-btn w-full text-left px-2.5 py-2 min-h-[44px] cursor-pointer pointer-events-auto rounded-lg bg-slate-800/90 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 text-[11px] flex items-start gap-2 transition';
+            btn.style.touchAction = 'manipulation';
             btn.innerHTML =
-              '<span class="text-sm leading-none mt-0.5">' + st.icon + '</span>' +
+              '<span class="text-sm leading-none mt-0.5 shrink-0">' + st.icon + '</span>' +
               '<div class="min-w-0 flex-1">' +
                 '<div class="font-bold text-white truncate">' + (sIdx + 1) + '. ' + st.title + '</div>' +
                 '<div class="text-[10px] text-slate-400 truncate">' + st.sub + '</div>' +
               '</div>';
-            btn.addEventListener('click', function () {
-              var seg = activeRoute.segments.find(function (sg) { return sg.stepIdx === sIdx; });
-              if (seg) {
-                tourState.progress = seg.startD / activeRoute.totalLen;
-                updateTourSliderUI(tourState.progress);
-                updateWalkerPose(tourState.progress, performance.now());
-                var sample = sampleRouteAt(activeRoute, tourState.progress);
-                flyCameraTo([sample.pos.x + 18, Math.max(sample.pos.y + 18, 16), sample.pos.z + 30], [sample.pos.x, sample.pos.y, sample.pos.z]);
-                if (isMobileViewport()) setMobileSheet('none');
-              }
-            });
             stepsEl.appendChild(btn);
           });
 
@@ -2659,7 +3607,7 @@
           if (autoFlyCamera) {
             var midPt = new THREE.Vector3().addVectors(startPos, endPos).multiplyScalar(0.5);
             var spanDist = Math.max(startPos.distanceTo(endPos), 36);
-            flyCameraTo([midPt.x + spanDist * 0.45, Math.max(midPt.y + 34, 42), midPt.z + spanDist * 1.18], [midPt.x, midPt.y, midPt.z]);
+            flyCameraTo([midPt.x + spanDist * 0.45, Math.max(midPt.y + 34, 42), midPt.z + spanDist * 1.18], [midPt.x, midPt.y, midPt.z], 700);
           }
           applyVisualStates(0);
         }
@@ -2688,50 +3636,82 @@
           candidateRoutes.forEach(function (r, idx) {
             var meta = describeRouteMeta(r, idx, startId, endId);
             var card = document.createElement('button');
+            card.type = 'button';
             card.className = 'route-opt-card w-full text-left p-2 rounded-lg border transition flex flex-col gap-1';
             var badgeColor = idx === 0 ? 'bg-amber-500 text-slate-950' : (meta.hasOutdoor ? 'bg-sky-700 text-white' : 'bg-teal-700 text-white');
             card.innerHTML =
               '<div class="flex items-center justify-between gap-1.5">' +
                 '<div class="flex items-center gap-1.5 min-w-0">' +
                   '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ' + badgeColor + '">경로 ' + (idx + 1) + ' · ' + meta.tag + '</span>' +
-                  '<span class="text-[11px] font-bold text-slate-100 truncate">' + meta.viaText + '</span>' +
+                  '<span class="text-[10.5px] font-bold text-slate-200 truncate">' + meta.viaText + '</span>' +
                 '</div>' +
-                '<span class="text-[10.5px] font-extrabold text-amber-300 shrink-0">약 ' + meta.estMin + '분</span>' +
+                '<span class="text-[10px] font-bold text-amber-300 shrink-0">약 ' + meta.estMin + '분</span>' +
               '</div>' +
-              '<div class="text-[10px] text-slate-400">연결통로 ' + meta.bridgeCount + '회 · ELV ' + meta.elvCount + '회' + (meta.hasOutdoor ? ' · 지상 보행 포함' : ' · 실내 이동') + '</div>';
-            card.addEventListener('click', function () { renderSelectedRoute(idx, true); });
+              '<div class="text-[10px] text-slate-400">총 ' + r.edges.length + '단계 · ELV ' + meta.elvCount + '회 · 통로 ' + meta.bridgeCount + '회' + (meta.hasOutdoor ? ' · 지상 도보 포함' : '') + '</div>';
+            card.addEventListener('click', function () {
+              renderSelectedRoute(idx, true);
+            });
             optList.appendChild(card);
           });
 
           document.getElementById('route-result-box').classList.remove('hidden');
           document.getElementById('route-active-dot').classList.remove('hidden');
           document.getElementById('mobile-route-dot').classList.remove('hidden');
-
           renderSelectedRoute(0, true);
         }
 
         function startTourPlayback() {
           if (!activeRoute) return;
-          if (tourState.progress >= 0.995) tourState.progress = 0;
+          if (tourState.progress >= 0.995) {
+            tourState.progress = 0;
+            tourState.activeStepIdx = -1;
+            updateTourSliderUI(0);
+          }
           tourState.playing = true;
-          camLerp = null;
           document.getElementById('btn-tour-play').textContent = '⏸ 정지';
           document.getElementById('tour-player-bar').classList.remove('hidden');
           document.getElementById('mobile-preview-chip').classList.add('hidden');
-          if (isMobileViewport()) setMobileSheet('none');
+          if (isMobileViewport()) {
+            setMobileSheet('none');
+          }
         }
 
-        function updateWalkerPose(u, time) {
+        function updateWalkerPose(u, time, forcedStepIdx) {
           if (!activeRoute) return null;
           var sample = sampleRouteAt(activeRoute, u);
           walker.root.position.copy(sample.pos);
+
+          var stepIdx = (forcedStepIdx !== undefined && forcedStepIdx !== null) ? forcedStepIdx : sample.stepIdx;
+          var curStep = activeRoute.steps[stepIdx] || activeRoute.steps[0];
+
+          // Gentle floating heartbeat pulse on 행복이's top pink heart
+          walker.heartGroup.position.y = 4.38 + Math.sin(time * 0.008) * 0.12;
+          var hPulse = 1.0 + Math.sin(time * 0.008) * 0.07;
+          walker.heartGroup.scale.set(hPulse, hPulse, 1);
+
+          var statusText = '보행 중';
+          if (u >= 0.998 || (curStep && curStep.type === 'end')) {
+            statusText = '도착 완료';
+          } else if (sample.segType === 'elevator' || (curStep && curStep.type === 'elevator')) {
+            statusText = '엘리베이터 승강';
+          } else if (curStep && curStep.type === 'bridge') {
+            statusText = '통로 횡단';
+          }
+          walker.setStatusBadge(tourState.avatarMode, statusText);
+
+          var tgBaseY = tourState.avatarMode === 'taegeuk' ? 1.35 : 0.72;
 
           if (sample.segType === 'elevator') {
             walker.legL.rotation.x = 0;
             walker.legR.rotation.x = 0;
             walker.armL.rotation.x = 0;
             walker.armR.rotation.x = 0;
-            walker.bodyGroup.position.y = 0;
+            walker.tgLegL.rotation.x = 0;
+            walker.tgLegR.rotation.x = 0;
+            walker.tgArmL.rotation.y = 0;
+            walker.tgArmR.rotation.y = 0;
+            walker.taegeukGroup.position.y = tgBaseY + Math.sin(time * 0.008) * 0.08;
+            walker.bodyGroup.position.y = Math.sin(time * 0.008) * 0.10;
             walker.elvHalo.visible = true;
             var s = 1.0 + 0.14 * Math.sin(time * 0.01);
             walker.elvHalo.scale.set(s, s, 1);
@@ -2739,23 +3719,41 @@
             walker.elvHalo.visible = false;
             walker.bodyGroup.rotation.y = Math.atan2(sample.dir.x, sample.dir.z);
             var phase = time * 0.012 * tourState.speedMult;
-            var swing = tourState.playing ? Math.sin(phase) * 0.65 : Math.sin(time * 0.004) * 0.12;
+            var swing = tourState.playing ? Math.sin(phase) * 0.62 : Math.sin(time * 0.004) * 0.08;
+
+            // 행복이 walking stride
             walker.legL.rotation.x = swing;
             walker.legR.rotation.x = -swing;
             walker.armL.rotation.x = -swing * 0.85;
             walker.armR.rotation.x = swing * 0.85;
-            walker.bodyGroup.position.y = tourState.playing ? Math.abs(Math.sin(phase)) * 0.25 : 0;
+            walker.bodyGroup.position.y = tourState.playing ? Math.abs(Math.sin(phase)) * 0.22 : 0;
+
+            // 태극이 cheerful waddle & little hop beside 행복이
+            var tgPhase = phase * 1.45;
+            var tgSwing = tourState.playing ? Math.sin(tgPhase) * 0.75 : Math.sin(time * 0.005) * 0.12;
+            walker.tgLegL.rotation.x = tgSwing;
+            walker.tgLegR.rotation.x = -tgSwing;
+            walker.tgArmL.rotation.y = -tgSwing * 0.6;
+            walker.tgArmR.rotation.y = tgSwing * 0.6;
+            walker.taegeukGroup.position.y = tgBaseY + (tourState.playing ? Math.abs(Math.sin(tgPhase)) * 0.26 : Math.sin(time * 0.005) * 0.05);
           }
 
-          var curStep = activeRoute.steps[sample.stepIdx];
           if (curStep) {
             document.getElementById('tour-caption-text').textContent = curStep.caption;
-            document.querySelectorAll('.route-step-btn').forEach(function (b, bi) {
-              var isCur = bi === sample.stepIdx;
-              b.classList.toggle('ring-2', isCur);
-              b.classList.toggle('ring-amber-400', isCur);
-              b.classList.toggle('bg-amber-950/60', isCur);
-            });
+            if (tourState.activeStepIdx !== stepIdx) {
+              tourState.activeStepIdx = stepIdx;
+              var btns = document.querySelectorAll('.route-step-btn');
+              btns.forEach(function (b, bi) {
+                var isCur = bi === stepIdx;
+                b.classList.toggle('active', isCur);
+                b.classList.toggle('ring-2', isCur);
+                b.classList.toggle('ring-amber-400', isCur);
+                b.classList.toggle('bg-amber-950/60', isCur);
+                if (isCur && b.offsetParent !== null) {
+                  try { b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (err) {}
+                }
+              });
+            }
           }
           return sample;
         }
@@ -2775,21 +3773,26 @@
         var searchMatches = new Set();
 
         var camLerp = null;
-        function flyCameraTo(pos, target) {
+        function flyCameraTo(pos, target, durationMs) {
           camLerp = {
+            startPos: camera.position.clone(),
+            startTarget: controls.target.clone(),
             pos: new THREE.Vector3(pos[0], pos[1], pos[2]),
             target: new THREE.Vector3(target[0], target[1], target[2]),
-            progress: 0
+            startTime: performance.now(),
+            duration: durationMs || 650
           };
         }
 
         var CAM_PRESETS = {
-          aerial:       { pos: [12, 60, 98],    target: [3, 8, 5] },
-          frontRow:     { pos: [3, 15, 96],     target: [3, 8, 18] },
-          backRow:      { pos: [3, 24, 72],     target: [3, 11, -12] },
-          top:          { pos: [3, 134, 14],    target: [3, 4, 2] },
-          bridgeZoom:   { pos: [-26, 25, 18],   target: [-10, 11, 5] },
-          yoyangBridge: { pos: [-46, 28, 16],   target: [-24, 9, -7] }
+          aerial:       { pos: [14, 68, 114],   target: [5, 8, 4] },
+          frontRow:     { pos: [6, 16, 108],    target: [6, 8, 20] },
+          backRow:      { pos: [6, 26, 78],     target: [6, 11, -14] },
+          top:          { pos: [4, 156, 14],    target: [4, 4, 2] },
+          back:         { pos: [-12, 52, -98],  target: [4, 10, -4] },
+          bridgeZoom:   { pos: [-20, 26, 20],   target: [-2, 12, 2] },
+          yoyangBridge: { pos: [-48, 30, 14],   target: [-24, 9, -16] },
+          rehabBridge:  { pos: [62, 24, 20],    target: [39, 9, 3] }
         };
 
         function setViewModeUI(mode) {
@@ -2833,6 +3836,7 @@
             var isMatch = searchMatches.has(fid);
             var isHov = hoveredMesh === entry.mesh;
             var isOnRoute = activeRoute && activeRoute.floorSet.has(fid);
+            var isStepPulse = activeStepHighlight.floorId === fid && (time || 0) < activeStepHighlight.until;
             var isCatMatch = activeCategory !== 'all' && entry.floor.cats && entry.floor.cats.indexOf(activeCategory) !== -1;
 
             if (isHideFront && isFrontOrAux) {
@@ -2863,6 +3867,7 @@
             }
 
             if (isMatch) { opacity = 1.0; emColor = 0xfde047; emInt = 0.38 + pulse * 0.22; }
+            if (isStepPulse) { opacity = 1.0; emColor = 0xfef08a; emInt = 0.42 + pulse * 0.28; }
             if (isSel) { opacity = 1.0; emColor = 0xbae6fd; emInt = 0.36; }
             else if (isHov) { opacity = Math.max(opacity, 0.96); emInt = Math.max(emInt, 0.34); }
 
@@ -2888,9 +3893,11 @@
             var isSel = selectedType === 'bridge' && selectedId === bid;
             var isHov = hoveredMesh === entry.mesh;
             var isOnRoute = activeRoute && activeRoute.bridgeSet.has(bid);
+            var isStepPulse = activeStepHighlight.bridgeId === bid && (time || 0) < activeStepHighlight.until;
 
             var emInt = viewMode === 'bridges' ? (0.44 + pulse * 0.24) : 0.28;
-            if (isOnRoute) emInt = 0.56 + pulse * 0.22;
+            if (isStepPulse) emInt = 0.72 + pulse * 0.25;
+            else if (isOnRoute) emInt = 0.56 + pulse * 0.22;
             else if (isSel) emInt = 0.52;
             else if (isHov) emInt = 0.40;
 
@@ -3424,6 +4431,46 @@
 
           document.getElementById('btn-start-tour-from-sheet').addEventListener('click', startTourPlayback);
 
+          // Event Delegation for Step-by-Step Guide Clicks (100% reliable, stops canvas propagation)
+          document.getElementById('route-steps').addEventListener('click', function (e) {
+            var btn = e.target.closest('.step-item');
+            if (!btn) return;
+            e.stopPropagation();
+            var idx = Number(btn.dataset.stepIdx);
+            if (!isNaN(idx)) jumpToStep(idx, true);
+          });
+
+          document.getElementById('btn-tour-prev').addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!activeRoute) return;
+            var cur = tourState.activeStepIdx >= 0 ? tourState.activeStepIdx : 0;
+            jumpToStep(Math.max(0, cur - 1), true);
+          });
+
+          document.getElementById('btn-tour-next').addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!activeRoute) return;
+            var cur = tourState.activeStepIdx >= 0 ? tourState.activeStepIdx : 0;
+            jumpToStep(Math.min(activeRoute.steps.length - 1, cur + 1), true);
+          });
+
+          document.querySelectorAll('.avatar-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              tourState.avatarMode = btn.dataset.avatar;
+              walker.setMode(tourState.avatarMode);
+              document.querySelectorAll('.avatar-btn').forEach(function (b) {
+                var active = b === btn;
+                b.classList.toggle('bg-emerald-600', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('font-bold', active);
+                b.classList.toggle('bg-slate-800', !active);
+                b.classList.toggle('text-slate-300', !active);
+                b.classList.toggle('font-semibold', !active);
+              });
+              if (activeRoute) updateWalkerPose(tourState.progress, performance.now());
+            });
+          });
+
           document.getElementById('btn-tour-play').addEventListener('click', function () {
             if (!activeRoute) return;
             if (tourState.playing) {
@@ -3475,7 +4522,7 @@
           var btnFollow = document.getElementById('btn-cam-follow');
           btnFollow.addEventListener('click', function () {
             tourState.cameraFollow = !tourState.cameraFollow;
-            btnFollow.textContent = tourState.cameraFollow ? '📷 카메라 따라가기 ON' : '📷 카메라 따라가기 OFF';
+            btnFollow.textContent = tourState.cameraFollow ? '📷 따라가기 ON' : '📷 따라가기 OFF';
             btnFollow.classList.toggle('bg-sky-600', tourState.cameraFollow);
             btnFollow.classList.toggle('text-white', tourState.cameraFollow);
             btnFollow.classList.toggle('bg-slate-800', !tourState.cameraFollow);
@@ -3532,57 +4579,54 @@
 
         function animate(time) {
           requestAnimationFrame(animate);
-          var dt = Math.min(time - lastTime, 60);
+          var dt = Math.min(Math.max(time - lastTime, 0), 50); // Clamp dt <= 0.05s
           lastTime = time;
 
           if (camLerp) {
-            camLerp.progress = Math.min(camLerp.progress + 0.045, 1);
-            var ease = 1 - Math.pow(1 - camLerp.progress, 3);
-            camera.position.lerp(camLerp.pos, ease * 0.18);
-            controls.target.lerp(camLerp.target, ease * 0.18);
-            if (camLerp.progress >= 1 && camera.position.distanceTo(camLerp.pos) < 0.25) {
+            var elapsed = time - camLerp.startTime;
+            var rawT = Math.min(Math.max(elapsed / camLerp.duration, 0), 1);
+            var ease = 1 - Math.pow(1 - rawT, 3);
+            camera.position.lerpVectors(camLerp.startPos, camLerp.pos, ease);
+            controls.target.lerpVectors(camLerp.startTarget, camLerp.target, ease);
+            if (rawT >= 1) {
               camLerp = null;
             }
           }
 
           if (activeRoute) {
             var bob = Math.sin(time * 0.004) * 0.55;
-            activeRoute.pins.forEach(function (pin) {
-              pin.sprite.position.y = pin.baseY + bob;
+            activeRoute.pins.forEach(function (p) {
+              p.sprite.position.y = p.baseY + bob;
             });
 
-            var baseU = (time * 0.00018) % 1;
+            var arrowPhase = (time * 0.00018) % 1;
             activeRoute.arrows.forEach(function (ar) {
-              var u = (baseU + ar.offset) % 1;
-              var s = sampleRouteAt(activeRoute, u);
-              ar.mesh.position.copy(s.pos);
-              ar.mesh.quaternion.setFromUnitVectors(upVec, s.dir);
+              var au = (ar.offset + arrowPhase) % 1;
+              var sp = sampleRouteAt(activeRoute, au);
+              ar.mesh.position.copy(sp.pos);
+              ar.mesh.quaternion.setFromUnitVectors(upVec, sp.dir);
             });
 
             if (tourState.playing) {
               tourState.progress += dt * tourState.baseSpeed * tourState.speedMult;
-              if (tourState.progress >= 1) {
-                tourState.progress = 1;
-                updateTourSliderUI(1);
-                updateWalkerPose(1, time);
-                stopTour(false);
-                showToast('목적지에 도착했습니다!');
-              } else {
-                updateTourSliderUI(tourState.progress);
-                var sample = updateWalkerPose(tourState.progress, time);
-                if (sample && tourState.cameraFollow) {
-                  tourCamPos.set(sample.pos.x + 18, Math.max(sample.pos.y + 18, 16), sample.pos.z + 30);
-                  camera.position.lerp(tourCamPos, 0.08);
-                  controls.target.lerp(sample.pos, 0.12);
-                }
+              if (tourState.progress >= 1.0) {
+                tourState.progress = 1.0;
+                tourState.playing = false;
+                document.getElementById('btn-tour-play').textContent = '▶ 재생';
               }
-            } else {
-              updateWalkerPose(tourState.progress, time);
+              updateTourSliderUI(tourState.progress);
+            }
+
+            var wSample = updateWalkerPose(tourState.progress, time);
+            if (wSample && tourState.playing && tourState.cameraFollow && !camLerp) {
+              controls.target.lerp(wSample.pos, 0.08);
+              tourCamPos.set(wSample.pos.x + 22, Math.max(wSample.pos.y + 22, 18), wSample.pos.z + 34);
+              camera.position.lerp(tourCamPos, 0.045);
             }
           }
 
-          controls.update();
           applyVisualStates(time);
+          controls.update();
           renderer.render(scene, camera);
         }
 
@@ -3593,37 +4637,33 @@
           setMobileSheet(isMobileViewport() ? mobileSheet : 'none');
         });
 
+        // Initial scene construction & UI setup
         buildTerrainAndRuler();
         buildHospitalAndBridges();
         bindUI();
-        selectFloor('bon-3', false, false);
         setMobileSheet('none');
-        animate(0);
-
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(function () { rebuildAllFacadeTextures(); });
-        }
+        selectFloor('bon-3', false, false);
+        requestAnimationFrame(animate);
       }
 
       // =======================================================================
-      // 16. BOOTSTRAP
+      // 16. BOOTSTRAP WITH 3-STAGE CDN FALLBACK & ERROR GUARD
       // =======================================================================
-      function boot() {
+      window.onload = function () {
         loadThreeWithFallback(
           0,
           function () {
             try {
               init3DApp();
             } catch (err) {
-              showFatalError('WebGL 또는 3D 초기화 중 오류가 발생했습니다:<br/><code>' + String(err) + '</code>');
+              showFatalError('WebGL 또는 3D 초기화 중 오류가 발생했습니다:<br/><code>' + (err && err.message ? err.message : String(err)) + '</code>');
             }
           },
-          function (errMsg) { showFatalError(errMsg); }
+          function (failMsg) {
+            showFatalError(failMsg);
+          }
         );
-      }
-
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-      else boot();
+      };
     })();
   </script>
 </body>
